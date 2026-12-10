@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Hisab</title>
+<meta name="theme-color" content="#9e1b1b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4f2,#141112);--card:light-dark(#fff,#211b1c);--ink:light-dark(#1d1416,#f3ecec);--mut:light-dark(#6d5f61,#b3a5a7);--line:light-dark(#eadfdf,#3a3031);--red:light-dark(#9e1b1b,#6a1515);--acc:#f2b705;--pos:light-dark(#1d7a48,#62d295);--neg:light-dark(#b8261c,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px calc(90px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+.mut{color:var(--mut);font-size:14px}
+header{background:var(--red);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(5vw,14px) 0;position:sticky;top:0;z-index:5}
+.top{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:24px;margin:0;font-weight:800;line-height:1.1}
+.mon{display:flex;align-items:center;gap:4px;font-weight:600}
+.mon button{width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:22px}
+.mon span{min-width:7em;text-align:center}
+nav{max-width:720px;margin:8px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{border:0;background:none;color:#fff;opacity:.75;padding:10px 2px 12px;font-weight:600;border-bottom:4px solid transparent;min-height:44px}
+nav button.on{opacity:1;border-color:var(--acc)}
+.tot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:end}
+.big{font-size:clamp(32px,9vw,46px);font-weight:800;line-height:1.05;white-space:nowrap}
+.side div{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.side b{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.fold{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-height:44px}
+.fold svg{width:40px;height:30px}
+.fold b{font-size:15px;line-height:1.25}
+.fold .amt{font-weight:800;font-size:18px;white-space:nowrap}
+.fold small{color:var(--mut);font-size:13px}
+.bar{display:block;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%}
+.fold.new{place-content:center;text-align:center;border-style:dashed;color:var(--mut);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;text-align:left;min-height:52px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.rt{flex:1;display:grid}.rt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rt small{color:var(--mut);font-size:13px}
+.ra{font-weight:800;white-space:nowrap}.pos{color:var(--pos)}.neg{color:var(--neg)}
+.back{border:0;background:none;color:var(--red);font-weight:600;padding:8px 0;min-height:44px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:15px}
+form.f{display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;min-height:46px}
+textarea{min-height:130px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{display:block;position:relative;text-align:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:10px;min-height:44px}
+.seg input:checked+span{background:var(--red);color:#fff}
+.go{border:0;background:var(--red);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:17px;min-height:50px}
+.go.alt{background:var(--acc);color:#1d1416}
+.del{border:1px solid var(--neg);color:var(--neg);background:none;border-radius:12px;padding:12px;font-weight:600;min-height:50px}
+.sc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:10px;background:var(--bg)}
+.raw{font-size:13px;color:var(--mut);overflow-wrap:anywhere;border-left:3px solid var(--acc);padding-left:8px}
+.warn{font-size:14px;color:var(--neg);font-weight:600}
+.btns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+ol.how{margin:6px 0 12px;padding-left:20px;color:var(--mut);font-size:15px}
+.lsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.lsum div{border-radius:12px;padding:12px;background:var(--bg)}
+.lsum b{display:block;font-size:clamp(24px,6vw,32px);font-weight:800;white-space:nowrap}
+.pc{border-bottom:1px solid var(--line)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 2px;text-align:left;min-height:52px}
+.ph b{font-size:17px}.ph span{text-align:right;font-size:13px;color:var(--mut)}.ph span strong{display:block;font-size:17px;white-space:nowrap}
+.hist{padding:0 0 10px 10px}
+.hl{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px}
+.hl span{flex:1}.hl b{white-space:nowrap}
+.x{border:0;background:none;color:var(--mut);width:44px;height:40px;font-size:20px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:30;max-width:92vw}
+#toast button{border:0;background:none;color:var(--acc);font-weight:800;min-height:40px}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pal button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}
+.pal button.on{border-color:var(--ink)}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bk label.ghost{display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<header>
+ <div class="top"><h1>My Hisab</h1>
+  <div class="mon"><button id="mPrev" aria-label="Previous month">‹</button><span id="mLbl"></span><button id="mNext" aria-label="Next month">›</button></div></div>
+ <nav><button data-tab="home" class="on">Expenses</button><button data-tab="add">Add</button><button data-tab="sms">From SMS</button><button data-tab="loan">Udhaar</button></nav>
+</header>
+
+<div class="wrap">
+
+<section id="t-home">
+ <div class="card">
+  <div class="tot"><div><div class="mut">Total spent this month</div><div class="big" id="tot">₹0</div></div>
+  <div class="side"><div><span>Income</span><b class="pos" id="inc">₹0</b></div><div><span>Saved</span><b id="bach">₹0</b></div><div><span>Entries</span><b id="cnt">0</b></div></div></div>
+ </div>
+ <div id="folderView"></div>
+ <div id="homeMain">
+  <div class="hd" style="margin-top:16px"><h2 style="margin:0">Folders</h2><button class="ghost" id="copySum">Copy summary</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="card"><h2>All entries this month</h2><div id="recent"></div></div>
+  <div class="card"><h2>Backup</h2>
+   <p class="mut" id="bkInfo">Your data is saved on this phone. Take a backup now and then so you never lose it.</p>
+   <div class="bk"><button class="go" id="bkSave">Download backup</button><label class="ghost">Restore backup<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
+   <button class="go alt" id="install" hidden style="width:100%;margin-top:10px">Install as app</button>
+  </div>
+ </div>
+</section>
+
+<section id="t-add" hidden>
+ <div class="card"><h2>Add an entry</h2>
+  <form class="f" id="addF">
+   <div class="seg"><label><input type="radio" name="type" value="exp" checked><span>Expense</span></label><label><input type="radio" name="type" value="inc"><span>Income</span></label></div>
+   <div class="two"><label>Amount (₹)<input name="amt" type="number" inputmode="decimal" min="0" step="any" required></label><label>Date<input name="date" type="date" required></label></div>
+   <label class="catL">Folder<select name="cat" class="catSel"></select></label>
+   <div class="two"><label>Paid by<select name="mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select></label><label>Note<input name="note" placeholder="e.g. milk, petrol pump"></label></div>
+   <button class="go">Save</button>
+  </form></div>
+</section>
+
+<section id="t-sms" hidden>
+ <div class="card"><h2>Add from bank SMS</h2>
+  <ol class="how"><li><b>Fastest:</b> in Messages, long-press the bank SMS → Share → My Hisab (works after you install the app)</li><li>Or copy the SMS and paste it below. You can paste many at once, with a blank line between them.</li><li>Tap Read, check the details, change anything, then Save.</li></ol>
+  <textarea id="smsIn" placeholder="Rs.250.00 debited from A/c XX1234 on 10-12-26 to VPA shop@ybl UPI Ref 6345..."></textarea>
+  <button class="go alt" id="smsGo" style="width:100%;margin-top:10px">Read</button>
+  <div id="parsed"></div>
+ </div>
+</section>
+
+<section id="t-loan" hidden>
+ <div class="card"><h2>Udhaar (money lent and borrowed)</h2>
+  <div class="lsum"><div><span class="mut">I will get back</span><b class="pos" id="lGet">₹0</b></div><div><span class="mut">I have to pay</span><b class="neg" id="lGive">₹0</b></div></div>
+ </div>
+ <div class="card"><h2>New entry</h2>
+  <form class="f" id="loanF">
+   <label>Person<input name="who" list="people" required placeholder="Name"></label><datalist id="people"></datalist>
+   <label>What happened<select name="kind"><option value="gave">I lent money</option><option value="took">I borrowed money</option><option value="got">I got money back</option><option value="paid">I paid money back</option></select></label>
+   <div class="two"><label>Amount (₹)<input name="amt" type="number" inputmode="decimal" min="0" step="any" required></label><label>Date<input name="date" type="date" required></label></div>
+   <label>Note<input name="note" placeholder="e.g. for wedding"></label>
+   <button class="go">Save</button>
+  </form></div>
+ <div class="card"><h2>People</h2><div id="people-list"></div></div>
+</section>
+</div>
+
+<div id="sheet" hidden><div class="sh" id="shBody"></div></div>
+<div id="toast" hidden><span id="tMsg"></span><button id="tUndo" hidden>Undo</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const rs=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sum=a=>a.reduce((s,t)=>s+(+t.amt||0),0);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const COLS=['#c0392b','#2e8b57','#e67e22','#d4a20a','#2980b9','#8e44ad','#16a085','#d35400','#c2185b','#6d4c41','#e74c3c','#34495e','#b7950b','#7f8c8d'];
+const DEF=[
+ ['ration','Groceries',['kirana','grocery','mart','dmart','bigbasket','blinkit','zepto','instamart','fresh']],
+ ['doodh','Milk, Veg & Fruits',['dairy','milk','amul','sabzi','fruit','vegetable']],
+ ['petrol','Petrol & Vehicle',['petrol','fuel','hpcl','iocl','bpcl','indian oil','bharat petroleum','fastag','filling']],
+ ['bijli','Electricity, Water, Gas',['electricity','bses','tata power','jal board','water','indane','hp gas','bharatgas','igl','gas']],
+ ['mobile','Mobile & Internet',['airtel','jio','vodafone','bsnl','recharge','broadband','dth','tata play']],
+ ['emi','Rent & EMI',['rent','emi','loan','bajaj','finance','insurance','lic']],
+ ['padhai','Kids’ Education',['school','fee','fees','book','stationery','tuition','academy']],
+ ['dawai','Medicine & Doctor',['pharma','pharmacy','medical','chemist','hospital','clinic','apollo','1mg','netmeds','lab','diagnostic']],
+ ['kapde','Clothes & Shoes',['myntra','ajio','fashion','cloth','shoe','bata','trends','garment']],
+ ['saman','Household Items',['amazon','flipkart','meesho','hardware','electronic','furniture']],
+ ['bahar','Eating Out',['swiggy','zomato','restaurant','cafe','dhaba','pizza','domino','burger','sweets']],
+ ['yatra','Travel',['irctc','uber','ola','rapido','metro','dmrc','redbus','makemytrip','railway']],
+ ['shagun','Gifts & Shagun',['gift','shagun']],
+ ['other','Others',[]]
+].map((c,i)=>({id:c[0],name:c[1],kw:c[2],color:COLS[i]}));
+
+// ---------- storage (on this phone) ----------
+const LK='hisab-v1';
+const S={tx:[],loan:[],cat:[],lastBackup:null};
+try{const j=JSON.parse(localStorage.getItem(LK)||'{}')||{};for(const k of ['tx','loan','cat'])if(Array.isArray(j[k]))S[k]=j[k];S.lastBackup=j.lastBackup||null}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('Could not save — phone storage may be full')}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function put(k,o){const i=S[k].findIndex(x=>x.id===o.id);if(i>=0)S[k][i]=o;else S[k].push(o);save();render()}
+let lastDel=null;
+function del(k,id){const o=S[k].find(x=>x.id===id);S[k]=S[k].filter(x=>x.id!==id);save();render();if(o){lastDel={k,o};toast('Deleted',true)}}
+
+let ym=today().slice(0,7),tab='home',openCat=null,openP=null,parsed=[],shColor=COLS[0];
+const cats=()=>[...DEF,...S.cat];
+const catOf=id=>cats().find(c=>c.id===id)||DEF[DEF.length-1];
+const fsvg=c=>`<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 5a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="${esc(c)}"/><path d="M2 11h36v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#fff" opacity=".22"/><path d="M2 11h36" stroke="#fff" stroke-opacity=".5"/></svg>`;
+const fdate=d=>{const [y,m,dd]=String(d).split('-');return +dd+' '+(MON[+m-1]||'').slice(0,3)};
+const txRow=t=>{const c=catOf(t.cat),inc=t.type==='inc';return `<button class="row" data-tx="${esc(t.id)}"><span class="dot" style="background:${inc?'var(--pos)':esc(c.color)}"></span><span class="rt"><b>${esc(t.note||(inc?'Income':c.name))}</b><small>${esc(fdate(t.date))} · ${esc(inc?'Income':c.name)} · ${esc(t.mode||'')}</small></span><span class="ra ${inc?'pos':''}">${inc?'+':''}${rs(+t.amt)}</span></button>`};
+const byDate=(a,b)=>String(b.date).localeCompare(a.date)||(b.ts||0)-(a.ts||0);
+
+function catOpts(){const h=cats().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');document.querySelectorAll('.catSel').forEach(s=>{const v=s.value;s.innerHTML=h;if(v)s.value=v})}
+
+function rHome(){
+ const m=S.tx.filter(t=>String(t.date).slice(0,7)===ym),ex=m.filter(t=>t.type!=='inc'),inc=m.filter(t=>t.type==='inc');
+ const te=sum(ex),ti=sum(inc);
+ $('#tot').textContent=rs(te);$('#inc').textContent=rs(ti);$('#bach').textContent=rs(ti-te);$('#bach').className=ti-te<0?'neg':'pos';$('#cnt').textContent=m.length;
+ const by={},n={};ex.forEach(t=>{by[t.cat]=(by[t.cat]||0)+ +t.amt;n[t.cat]=(n[t.cat]||0)+1});
+ const mx=Math.max(1,...Object.values(by));
+ const list=cats().map((c,i)=>({c,i,v:by[c.id]||0})).sort((a,b)=>b.v-a.v||a.i-b.i);
+ $('#grid').innerHTML=list.map(({c,v})=>`<button class="fold" data-cat="${esc(c.id)}">${fsvg(c.color)}<b>${esc(c.name)}</b><span class="amt">${rs(v)}</span><small>${n[c.id]||0} ${(n[c.id]||0)===1?"entry":"entries"}</small><i class="bar"><i style="width:${v/mx*100}%;background:${esc(c.color)}"></i></i></button>`).join('')+`<button class="fold new" id="newCat">+ New folder</button>`;
+ $('#recent').innerHTML=m.length?m.slice().sort(byDate).map(txRow).join(''):'<p class="mut">No entries this month yet. Use Add or From SMS to put in your first expense.</p>';
+ $('#bkInfo').textContent=S.lastBackup?'Data is saved on this phone. Last backup: '+fdate(S.lastBackup)+' '+S.lastBackup.slice(0,4)+'.':'Data is saved on this phone. Take a backup now and then so you never lose it.';
+ if(openCat){const c=catOf(openCat),it=ex.filter(t=>t.cat===openCat).sort(byDate);
+  $('#homeMain').hidden=true;
+  $('#folderView').innerHTML=`<div class="card"><button class="back" id="back">‹ All folders</button><div class="hd"><h2 style="margin:0">${esc(c.name)}</h2><b class="big" style="font-size:30px">${rs(sum(it))}</b></div><p class="mut">${it.length} entries in ${MON[+ym.slice(5)-1]}</p>${it.map(txRow).join('')||'<p class="mut">Nothing in this folder this month.</p>'}${S.cat.some(x=>x.id===openCat)?'<button class="ghost" id="delCat" style="margin-top:12px">Delete this folder</button>':''}</div>`}
+ else{$('#homeMain').hidden=false;$('#folderView').innerHTML=''}
+}
+
+const KIND={gave:['I lent',1],took:['I borrowed',-1],got:['Got back',-1],paid:['Paid back',1]};
+function rLoan(){
+ const P={};S.loan.forEach(l=>{const k=String(l.who).trim();(P[k]=P[k]||{net:0,items:[]});P[k].net+=(KIND[l.kind]||KIND.gave)[1]*(+l.amt||0);P[k].items.push(l)});
+ const names=Object.keys(P).sort((a,b)=>Math.abs(P[b].net)-Math.abs(P[a].net));
+ let g=0,gv=0;names.forEach(k=>{if(P[k].net>0)g+=P[k].net;else gv-=P[k].net});
+ $('#lGet').textContent=rs(g);$('#lGive').textContent=rs(gv);
+ $('#people').innerHTML=names.map(k=>`<option value="${esc(k)}">`).join('');
+ $('#people-list').innerHTML=names.length?names.map(k=>{const p=P[k],v=p.net;
+  return `<div class="pc"><button class="ph" data-p="${esc(k)}"><b>${esc(k)}</b><span>${v>0?'To get from them':v<0?'To pay them':'All settled'}<strong class="${v>0?'pos':v<0?'neg':''}">${rs(Math.abs(v))}</strong></span></button>${openP===k?`<div class="hist">${p.items.sort(byDate).map(l=>`<div class="hl"><span>${esc(fdate(l.date))} · ${esc((KIND[l.kind]||KIND.gave)[0])}${l.note?' · '+esc(l.note):''}</span><b>${rs(+l.amt)}</b><button class="x" data-dl="${esc(l.id)}" aria-label="Delete">×</button></div>`).join('')}</div>`:''}</div>`}).join(''):'<p class="mut">No udhaar recorded yet.</p>';
+}
+
+function rSms(){
+ $('#parsed').innerHTML=parsed.length?`<p style="margin:14px 0 0;font-weight:600">Found ${parsed.length} transaction${parsed.length>1?'s':''} — check and edit:</p>`+parsed.map((p,i)=>{
+  const dup=p.amt&&S.tx.some(t=>+t.amt===+p.amt&&t.date===p.date&&t.type===p.type);
+  return `<div class="sc"><div class="raw">${esc(p.raw)}</div>${p.warn||dup?`<div class="warn">${esc(p.warn||'This may already be added')}</div>`:''}
+  <div class="two"><label>Amount (₹)<input type="number" step="any" inputmode="decimal" data-i="${i}" data-f="amt" value="${esc(p.amt||'')}"></label><label>Date<input type="date" data-i="${i}" data-f="date" value="${esc(p.date)}"></label></div>
+  <div class="two"><label>Type<select data-i="${i}" data-f="type"><option value="exp"${p.type==='exp'?' selected':''}>Expense</option><option value="inc"${p.type==='inc'?' selected':''}>Income</option></select></label><label>Folder<select data-i="${i}" data-f="cat">${cats().map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+  <label>Note<input data-i="${i}" data-f="note" value="${esc(p.note)}"></label>
+  <div class="btns"><button class="go" data-sv="${i}">Save</button><button class="del" data-rm="${i}">Skip</button></div></div>`}).join('')+(parsed.length>1?`<button class="go alt" id="saveAll" style="width:100%;margin-top:12px">Save all</button>`:''):'';
+}
+
+function render(){
+ $('#mLbl').textContent=MON[+ym.slice(5)-1].slice(0,3)+' '+ym.slice(0,4);
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ ['home','add','sms','loan'].forEach(t=>$('#t-'+t).hidden=t!==tab);
+ catOpts();rHome();rLoan();
+}
+
+// ---------- SMS reading ----------
+const MN={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const yr=y=>y.length===2?'20'+y:y;
+function pDate(s){let m=s.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+ for(const x of s.matchAll(/\b(\d{1,2})[-\/. ]?([A-Za-z]{3})[a-z]*[-\/. ,]{0,2}(\d{4}|\d{2})\b/g)){const mo=MN[x[2].toLowerCase()];if(mo&&+x[1]>=1&&+x[1]<=31)return yr(x[3])+'-'+p2(mo)+'-'+p2(x[1])}
+ for(const x of s.matchAll(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/g)){const d=+x[1],mo=+x[2];if(d>=1&&d<=31&&mo>=1&&mo<=12)return yr(x[3])+'-'+p2(mo)+'-'+p2(d)}
+ return today()}
+function pMer(s){let m=s.match(/VPA\s*:?\s*([\w.\-]+@[\w]+)/i);if(m)return m[1];
+ for(const x of s.matchAll(/(?:\bat|\bto|\btowards|\bInfo:?|\btrf to)\s+([A-Za-z][A-Za-z0-9 &.'_\-]{2,40}?)(?=\s+(?:on|via|ref|upi|avl|avail|a\/c|txn|for|dated|is|from)\b|[.,;:]|\s\d|$)/gi)){const v=x[1].trim();if(!/^(your|a\/c|ac|account|you|the|xx)/i.test(v))return v}
+ return ''}
+function guess(s){const l=' '+s.toLowerCase().replace(/[^a-z0-9@]+/g,' ')+' ';for(const c of cats()){if((c.kw||[]).some(k=>l.includes(' '+k)))return c.id;if(c.id[0]==='c'&&l.includes(' '+c.name.toLowerCase()))return c.id}return 'other'}
+function parseOne(raw){const s=raw.replace(/\s+/g,' ').trim();if(!s)return null;
+ const m=s.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i)||s.match(/(?:debited|credited|paid|spent|sent|received)\D{0,20}?([\d,]+(?:\.\d{1,2})?)/i);
+ const amt=m?parseFloat(m[1].replace(/,/g,'')):0;
+ const deb=/debited|spent|paid|sent|withdrawn|purchase|\bdr\b|deducted/i.test(s),cr=/credited|received|deposited|refund|cashback|\bcr\b/i.test(s);
+ const inc=cr&&!deb,otp=/\botp\b/i.test(s)&&!deb&&!cr;
+ return {id:nid(),type:inc?'inc':'exp',amt,cat:inc?'other':guess(s),date:pDate(s),mode:/atm|withdrawn/i.test(s)?'Cash':/upi|vpa/i.test(s)?'UPI':/card/i.test(s)?'Card':'Bank',note:pMer(s),raw:s.slice(0,200),src:'sms',warn:otp?'This looks like an OTP message, not a payment':!amt?'Amount not found — please type it':''}}
+function readSms(text){parsed=text.split(/\n\s*\n/).map(parseOne).filter(Boolean);tab='sms';render();rSms();if(!parsed.length)toast('Paste an SMS first')}
+function saveParsed(i){const p=parsed[i];if(!(+p.amt>0)){toast('Type the amount first');return false}
+ const {warn,raw,...o}=p;o.amt=+o.amt;o.ts=Date.now();o.sms=raw;put('tx',o);parsed.splice(i,1);rSms();return true}
+
+// ---------- sheets / toast ----------
+function sheet(h){$('#shBody').innerHTML=h;$('#sheet').hidden=false}
+const close=()=>{$('#sheet').hidden=true};
+function editTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;
+ sheet(`<h2>Edit entry</h2><form class="f" id="edF" data-id="${esc(id)}">
+ <div class="seg"><label><input type="radio" name="type" value="exp"${t.type!=='inc'?' checked':''}><span>Expense</span></label><label><input type="radio" name="type" value="inc"${t.type==='inc'?' checked':''}><span>Income</span></label></div>
+ <div class="two"><label>Amount (₹)<input name="amt" type="number" step="any" inputmode="decimal" value="${esc(t.amt)}" required></label><label>Date<input name="date" type="date" value="${esc(t.date)}" required></label></div>
+ <label>Folder<select name="cat" class="catSel"></select></label>
+ <div class="two"><label>Paid by<select name="mode">${['Cash','UPI','Card','Bank'].map(x=>`<option${x===t.mode?' selected':''}>${x}</option>`).join('')}</select></label><label>Note<input name="note" value="${esc(t.note)}"></label></div>
+ ${t.sms?`<div class="raw">${esc(t.sms)}</div>`:''}
+ <button class="go">Save changes</button><div class="two"><button type="button" class="del" id="edDel">Delete</button><button type="button" class="ghost" id="shX">Close</button></div></form>`);
+ catOpts();$('#edF [name=cat]').value=t.cat||'other'}
+function newCat(){shColor=COLS[S.cat.length%COLS.length];
+ sheet(`<h2>New folder</h2><form class="f" id="catF"><label>Name<input name="name" required placeholder="e.g. Coaching supplies, Laundry"></label><div class="pal">${COLS.map(c=>`<button type="button" data-col="${c}" style="background:${c}" class="${c===shColor?'on':''}" aria-label="Colour"></button>`).join('')}</div><button class="go">Create</button><button type="button" class="ghost" id="shX">Close</button></form>`)}
+let tt;function toast(m,undo){$('#tMsg').textContent=m;$('#tUndo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,undo?6000:2500)}
+
+// ---------- backup ----------
+function backup(){const data=JSON.stringify({app:'my-hisab',v:1,saved:new Date().toISOString(),tx:S.tx,loan:S.loan,cat:S.cat},null,1);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='my-hisab-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+ S.lastBackup=today();save();render();toast('Backup saved in Downloads')}
+function restore(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='my-hisab')throw 0;
+ let n=0;for(const k of ['tx','loan','cat'])(j[k]||[]).forEach(o=>{if(o&&o.id&&!S[k].some(x=>x.id===o.id)){S[k].push(o);n++}});save();render();toast(n+' items restored')}catch(e){toast('This is not a My Hisab backup file')}};r.readAsText(file)}
+
+// ---------- events ----------
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;openCat=null;render();scrollTo(0,0);return}
+ if(b.id==='mPrev'||b.id==='mNext'){const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+(b.id==='mNext'?1:-1),1);ym=d.getFullYear()+'-'+p2(d.getMonth()+1);render();return}
+ if(b.dataset.cat){openCat=b.dataset.cat;render();scrollTo(0,0);return}
+ if(b.id==='back'){openCat=null;render();return}
+ if(b.id==='newCat'){newCat();return}
+ if(b.dataset.col){shColor=b.dataset.col;document.querySelectorAll('.pal button').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.id==='delCat'){const id=openCat;S.tx.forEach(t=>{if(t.cat===id)t.cat='other'});S.cat=S.cat.filter(c=>c.id!==id);save();openCat=null;render();toast('Folder deleted, its entries moved to Others');return}
+ if(b.dataset.tx){editTx(b.dataset.tx);return}
+ if(b.id==='edDel'){const id=$('#edF').dataset.id;close();del('tx',id);return}
+ if(b.id==='shX'){close();return}
+ if(b.id==='tUndo'){if(lastDel){put(lastDel.k,lastDel.o);lastDel=null}$('#toast').hidden=true;return}
+ if(b.dataset.p!==undefined){openP=openP===b.dataset.p?null:b.dataset.p;rLoan();return}
+ if(b.dataset.dl){del('loan',b.dataset.dl);return}
+ if(b.id==='smsGo'){const v=$('#smsIn').value;readSms(v);if(parsed.length)$('#smsIn').value='';return}
+ if(b.dataset.sv!==undefined){if(saveParsed(+b.dataset.sv))toast('Saved');return}
+ if(b.dataset.rm!==undefined){parsed.splice(+b.dataset.rm,1);rSms();return}
+ if(b.id==='saveAll'){let n=0;for(let i=parsed.length-1;i>=0;i--)if(+parsed[i].amt>0&&saveParsed(i))n++;toast(n+' saved'+(parsed.length?' — type amounts for the rest':''));return}
+ if(b.id==='bkSave'){backup();return}
+ if(b.id==='install'){if(deferred){deferred.prompt();deferred=null;b.hidden=true}return}
+ if(b.id==='copySum'){const m=S.tx.filter(t=>String(t.date).slice(0,7)===ym&&t.type!=='inc'),by={};m.forEach(t=>by[t.cat]=(by[t.cat]||0)+ +t.amt);
+  const txt='Expenses for '+MON[+ym.slice(5)-1]+' '+ym.slice(0,4)+'\n'+Object.keys(by).sort((a,b)=>by[b]-by[a]).map(k=>catOf(k).name+': '+rs(by[k])).join('\n')+'\nTotal: '+rs(sum(m));
+  navigator.clipboard.writeText(txt).then(()=>toast('Copied — paste it in WhatsApp'),()=>toast('Could not copy'));return}
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+$('#bkLoad').addEventListener('change',e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''});
+const upd=e=>{const t=e.target;if(t.dataset.i!==undefined&&parsed[+t.dataset.i])parsed[+t.dataset.i][t.dataset.f]=t.value;
+ if(t.name==='type'&&t.form&&t.form.id==='addF')t.form.querySelector('.catL').hidden=t.value==='inc'};
+document.addEventListener('input',upd);document.addEventListener('change',upd);
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+ if(f.id==='addF'){put('tx',{id:nid(),type:d.type,amt:+d.amt,cat:d.type==='inc'?'other':d.cat,date:d.date,mode:d.mode,note:d.note.trim(),ts:Date.now(),src:'hand'});
+  f.amt.value='';f.note.value='';ym=d.date.slice(0,7);render();toast('Saved')}
+ if(f.id==='edF'){const o=S.tx.find(x=>x.id===f.dataset.id);if(o)put('tx',{...o,type:d.type,amt:+d.amt,cat:d.cat,date:d.date,mode:d.mode,note:d.note.trim()});close();toast('Updated')}
+ if(f.id==='loanF'){put('loan',{id:nid(),who:d.who.trim(),kind:d.kind,amt:+d.amt,date:d.date,note:d.note.trim(),ts:Date.now()});openP=d.who.trim();rLoan();f.amt.value='';f.note.value='';f.who.value='';toast('Saved')}
+ if(f.id==='catF'){put('cat',{id:'c'+nid(),name:d.name.trim(),color:shColor,kw:[]});close();toast('Folder created')}
+});
+document.querySelectorAll('input[type=date]').forEach(i=>i.value=today());
+
+// install button + offline
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+render();
+// SMS shared from the Messages app (Share → My Hisab)
+try{const q=new URLSearchParams(location.search),sh=[q.get('title'),q.get('text')].filter(Boolean).join(' ');
+ if(sh){history.replaceState(null,'',location.pathname);readSms(sh)}}catch(e){}
+}
+</script>
+</body></html>
