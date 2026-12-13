@@ -95,6 +95,20 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
 .pal button.on{border-color:var(--ink)}
 .bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .bk label.ghost{display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}
+.sbar{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:16px;text-align:left;min-height:50px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 14px;min-height:40px;font-size:15px}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.fsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.fsum div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.fsum b{display:block;font-size:18px;color:var(--ink);white-space:nowrap}
+.sync{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.sl{display:flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;min-height:36px;text-align:left;color:var(--mut)}
+.sl i{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.sync.ok .sl i{background:var(--pos)}.sync.busy .sl i{background:var(--acc)}.sync.warn .sl i{background:var(--acc)}.sync.bad .sl i{background:var(--neg)}
+.sync.warn .sl,.sync.bad .sl{color:var(--ink);font-weight:600}
+.sbtn{border:0;background:var(--red);color:#fff;border-radius:10px;padding:8px 14px;min-height:40px;font-weight:700}
+.nag{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:light-dark(#fff6d6,#3a2f0a);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -105,21 +119,25 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
 </header>
 
 <div class="wrap">
+<div id="sync" class="sync"></div>
 
 <section id="t-home">
  <div class="card">
   <div class="tot"><div><div class="mut">Spent this month</div><div class="big" id="tot">₹0</div></div>
   <div class="side"><div><span>Income</span><b class="pos" id="inc">₹0</b></div><div><span>Saved</span><b id="bach">₹0</b></div><div><span>Entries</span><b id="cnt">0</b></div></div></div>
  </div>
+ <button class="sbar" id="openFind"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Search entries, students, amounts…</button>
  <div id="folderView"></div>
  <div id="homeMain">
   <div class="seg" style="margin-top:16px"><button data-fv="exp"><span>Expense folders</span></button><button data-fv="inc"><span>Income folders</span></button></div>
   <div class="grid" id="grid"></div>
+  <div id="bkWarn"></div>
   <div class="card"><div class="hd"><h2 style="margin:0">Day by day</h2><button class="ghost" id="copySum">Copy summary</button></div><div id="recent"></div></div>
   <div class="card"><h2>Backup &amp; settings</h2>
    <p class="mut" id="bkInfo"></p>
    <div class="bk"><button class="go" id="bkSave">Download backup</button><label class="ghost">Restore backup<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
    <button class="ghost" id="cardSet" style="width:100%;margin-top:10px">Card names (Card 1, 2, 3)</button>
+   <button class="ghost" id="openBin" style="width:100%;margin-top:10px">Recently deleted</button>
    <button class="go alt" id="install" hidden style="width:100%;margin-top:10px">Install as app</button>
   </div>
  </div>
@@ -151,6 +169,24 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
    <button class="go">Save</button>
   </form></div>
  <div class="card"><h2>People</h2><div id="people-list"></div></div>
+</section>
+
+<section id="t-find" hidden>
+ <div class="card"><h2>Search &amp; filter</h2>
+  <form class="f" id="findF" autocomplete="off">
+   <label>Search<input name="q" type="search" placeholder="Name, note, shop, amount…"></label>
+   <div class="chips"><button type="button" data-rng="tm">This month</button><button type="button" data-rng="lm">Last month</button><button type="button" data-rng="ty">This year</button><button type="button" data-rng="all">All time</button></div>
+   <div class="two"><label>From<input name="from" type="date"></label><label>To<input name="to" type="date"></label></div>
+   <div class="two"><label>Type<select name="type"><option value="">All</option><option value="exp">Expense</option><option value="inc">Income</option></select></label><label>Folder<select name="cat"></select></label></div>
+   <label>Paid / received by<select name="mode"></select></label>
+   <div class="two"><label>Min ₹<input name="min" type="number" inputmode="decimal" min="0" step="any"></label><label>Max ₹<input name="max" type="number" inputmode="decimal" min="0" step="any"></label></div>
+   <button type="button" class="ghost" id="clrFind">Clear all filters</button>
+  </form></div>
+ <div class="card"><div id="findSum"></div><div id="findRes"></div></div>
+</section>
+
+<section id="t-bin" hidden>
+ <div class="card"><h2>Recently deleted</h2><p class="mut">Tap Restore to bring an entry back.</p><div id="binList"></div></div>
 </section>
 
 <section id="t-rep" hidden>
@@ -202,16 +238,70 @@ const INCIDS=DEF.filter(c=>c.type==='inc').map(c=>c.id);
 
 // ---------- storage ----------
 const LK='hisab-v1';
-const S={tx:[],loan:[],cat:[],cards:[{name:'Card 1',last4:''},{name:'Card 2',last4:''},{name:'Card 3',last4:''}],lastBackup:null};
-try{const j=JSON.parse(localStorage.getItem(LK)||'{}')||{};for(const k of ['tx','loan','cat'])if(Array.isArray(j[k]))S[k]=j[k];if(Array.isArray(j.cards)&&j.cards.length===3)S.cards=j.cards;S.lastBackup=j.lastBackup||null}catch(e){}
+const S={tx:[],loan:[],cat:[],bin:[],cards:[{name:'Card 1',last4:''},{name:'Card 2',last4:''},{name:'Card 3',last4:''}],cardsUpd:0,lastBackup:null};
+try{const j=JSON.parse(localStorage.getItem(LK)||'{}')||{};for(const k of ['tx','loan','cat','bin'])if(Array.isArray(j[k]))S[k]=j[k];if(Array.isArray(j.cards)&&j.cards.length===3)S.cards=j.cards;S.cardsUpd=j.cardsUpd||0;S.lastBackup=j.lastBackup||null}catch(e){}
 const OLDM={Cash:'cash',UPI:'upi',Bank:'bank',Card:'card1'};
 S.tx.forEach(t=>{if(OLDM[t.mode])t.mode=OLDM[t.mode];if(t.type==='inc'&&!INCIDS.includes(t.cat)&&!S.cat.some(c=>c.id===t.cat))t.cat='otherinc'});
 const save=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('Could not save — phone storage may be full')}};
 save();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-function put(k,o){const i=S[k].findIndex(x=>x.id===o.id);if(i>=0)S[k][i]=o;else S[k].push(o);save();render()}
+// every change gets a time stamp (upd) so phone and cloud know which copy is newer
+function put(k,o,quiet){o={...o,upd:Date.now()};delete o.del;const i=S[k].findIndex(x=>x.id===o.id);if(i>=0)S[k][i]=o;else S[k].push(o);S.bin=S.bin.filter(b=>!(b.k===k&&b.o.id===o.id));save();cloudSet(k,o);if(!quiet)render()}
 let lastDel=null;
-function del(k,id){const o=S[k].find(x=>x.id===id);S[k]=S[k].filter(x=>x.id!==id);save();render();if(o){lastDel={k,o};toast('Deleted',true)}}
+// delete = move to "Recently deleted" for 30 days
+function del(k,id,quiet){const o=S[k].find(x=>x.id===id);if(!o)return;const t=Date.now(),d={...o,upd:t,del:t};S[k]=S[k].filter(x=>x.id!==id);S.bin.push({k,o:d});save();cloudSet(k,d);if(!quiet){render();lastDel={k,id};toast('Moved to Recently deleted',true)}}
+function unbin(k,id){const b=S.bin.find(b=>b.k===k&&b.o.id===id);if(b)put(k,b.o)}
+const DAY=864e5;
+function purge(){const old=S.bin.filter(b=>Date.now()-(b.o.del||0)>30*DAY);if(!old.length)return;S.bin=S.bin.filter(b=>!old.includes(b));save();old.forEach(b=>cloudDel(b.k,b.o.id))}
+
+// ---------- cloud sync (Firebase) ----------
+// Paste your Firebase web config here (Project settings → Your apps → Config).
+const FB={apiKey:"AIzaSyAvpuLpAHU15QKxk9D_UHWKZc4822jqBPk",authDomain:"my-hisab-dcc47.firebaseapp.com",projectId:"my-hisab-dcc47",storageBucket:"my-hisab-dcc47.firebasestorage.app",messagingSenderId:"708902198589",appId:"1:708902198589:web:da169ac52ed1f043743954"};
+const G='https://www.gstatic.com/firebasejs/10.12.2/';
+let fb=null,user=null,cloudErr='',unsubs=[];const pend=new Set();
+const clean=o=>JSON.parse(JSON.stringify(o));
+function cloudSet(k,o){if(!fb||!user)return;fb.fs.setDoc(fb.fs.doc(fb.db,'users',user.uid,k,o.id),clean(o)).catch(e=>{cloudErr=e.code||'write failed';syncUI()})}
+function cloudDel(k,id){if(!fb||!user)return;fb.fs.deleteDoc(fb.fs.doc(fb.db,'users',user.uid,k,id)).catch(()=>{})}
+function cloudMeta(){if(!fb||!user)return;fb.fs.setDoc(fb.fs.doc(fb.db,'users',user.uid,'meta','settings'),clean({cards:S.cards,upd:S.cardsUpd||Date.now()})).catch(()=>{})}
+function applyRemote(k,r){if(!r||!r.id)return false;const id=r.id,li=S[k].findIndex(x=>x.id===id),bi=S.bin.findIndex(b=>b.k===k&&b.o.id===id);
+ const lo=li>=0?S[k][li]:bi>=0?S.bin[bi].o:null;
+ if(lo&&(lo.upd||0)>(r.upd||0))return false;
+ if(lo&&JSON.stringify(lo)===JSON.stringify(r))return false;
+ if(li>=0)S[k].splice(li,1);const bj=S.bin.findIndex(b=>b.k===k&&b.o.id===id);if(bj>=0)S.bin.splice(bj,1);
+ if(r.del)S.bin.push({k,o:r});else S[k].push(r);return true}
+function listen(){const uid=user.uid,fs=fb.fs;
+ for(const k of ['tx','loan','cat']){let first=true;
+  unsubs.push(fs.onSnapshot(fs.collection(fb.db,'users',uid,k),{includeMetadataChanges:true},sn=>{let ch=false;
+   sn.docChanges().forEach(c=>{const id=c.doc.id;
+    if(c.type==='removed'){const n=S[k].length+S.bin.length;S[k]=S[k].filter(x=>x.id!==id);S.bin=S.bin.filter(b=>!(b.k===k&&b.o.id===id));if(n!==S[k].length+S.bin.length)ch=true}
+    else if(applyRemote(k,c.doc.data()))ch=true});
+   if(first&&!sn.metadata.fromCache){first=false;const rm=new Map(sn.docs.map(d=>[d.id,d.data().upd||0]));
+    [...S[k],...S.bin.filter(b=>b.k===k).map(b=>b.o)].forEach(o=>{if(!rm.has(o.id)||(o.upd||0)>rm.get(o.id))cloudSet(k,o)})}
+   sn.metadata.hasPendingWrites?pend.add(k):pend.delete(k);cloudErr='';
+   if(ch){save();purge();render()}else syncUI()},e=>{cloudErr=e.code||'read failed';syncUI()}))}
+ unsubs.push(fs.onSnapshot(fs.doc(fb.db,'users',uid,'meta','settings'),sn=>{const r=sn.exists()?sn.data():null;
+  if(r&&(r.upd||0)>(S.cardsUpd||0)&&Array.isArray(r.cards)){S.cards=r.cards;S.cardsUpd=r.upd;save();resetAdd();render()}
+  else if(S.cardsUpd&&(!r||(S.cardsUpd>(r.upd||0))))cloudMeta()},()=>{}))}
+async function cloudInit(){if(!FB){syncUI();return}
+ try{const [a,au,fs]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+  const app=a.initializeApp(FB),auth=au.getAuth(app);let db;
+  try{db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){db=fs.getFirestore(app)}
+  fb={auth,db,au,fs};au.getRedirectResult(auth).catch(e=>{cloudErr=e.code||'';syncUI()});
+  au.onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];pend.clear();user=u;if(u)listen();render()});
+ }catch(e){fb=null;cloudErr='load';syncUI()}}
+function signIn(){if(!fb){toast(navigator.onLine?'Cloud could not load — try again':'Connect to the internet to sign in');if(!fb&&navigator.onLine)cloudInit();return}
+ const pr=new fb.au.GoogleAuthProvider();fb.au.signInWithPopup(fb.auth,pr).catch(e=>{
+  if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))fb.au.signInWithRedirect(fb.auth,pr);
+  else if(e.code!=='auth/popup-closed-by-user')toast('Sign-in failed: '+(e.code||'error'))})}
+function syncUI(){const el=$('#sync');if(!el)return;let c='',t='',btn='';
+ if(!FB){c='warn';t='Cloud sync not set up yet — data is only on this phone'}
+ else if(!user){c='warn';t='Not signed in — data is only on this phone';btn='<button class="sbtn" id="signIn">Sign in with Google</button>'}
+ else if(!navigator.onLine){c='warn';t='Offline — saved on phone, will sync when online'}
+ else if(cloudErr&&cloudErr!=='load'){c='bad';t='Sync problem ('+cloudErr+') — tap for details'}
+ else if(pend.size){c='busy';t='Syncing…'}
+ else{c='ok';t='All synced · '+(user.email||'')}
+ el.className='sync '+c;el.innerHTML=`<button class="sl" id="cloudInfo"><i></i><span>${esc(t)}</span></button>${btn}`}
+addEventListener('online',()=>{if(FB&&!fb)cloudInit();syncUI()});addEventListener('offline',syncUI);
 
 // ---------- helpers ----------
 const MODES=()=>[['cash','Cash'],['upi','UPI'],['bank','Bank'],['card1',S.cards[0].name||'Card 1'],['card2',S.cards[1].name||'Card 2'],['card3',S.cards[2].name||'Card 3']];
@@ -268,7 +358,9 @@ function rHome(){
  const list=cats(V.fv).map((c,i)=>({c,i,v:by[c.id]||0})).sort((a,b)=>b.v-a.v||a.i-b.i);
  $('#grid').innerHTML=list.map(({c,v})=>`<button class="fold" data-cat="${esc(c.id)}">${fsvg(c.color)}<b>${esc(c.name)}</b><span class="amt ${V.fv==='inc'?'pos':''}">${rs(v)}</span><small>${n[c.id]||0} ${(n[c.id]||0)===1?'entry':'entries'}</small><i class="bar"><i style="width:${v/mx*100}%;background:${esc(c.color)}"></i></i></button>`).join('')+`<button class="fold new" id="newCat">+ New ${V.fv==='inc'?'income':'expense'} folder</button>`;
  $('#recent').innerHTML=dayList(m)||'<p class="mut">No entries this month yet. Use Add or SMS to put in your first one.</p>';
- $('#bkInfo').textContent='Data is saved on this phone. '+(S.lastBackup?'Last backup: '+dayHead(S.lastBackup)+'.':'Take a backup now and then so you never lose it.');
+ {const days=S.lastBackup?Math.floor((new Date(today())-new Date(S.lastBackup))/DAY):null;
+  $('#bkWarn').innerHTML=S.tx.length&&(days===null||days>=7)?`<div class="nag"><span>${days===null?'No backup file yet.':'Last backup '+days+' days ago.'} Keep an extra copy.</span><button class="sbtn" id="bkSave2">Download backup</button></div>`:''}
+ $('#bkInfo').textContent=(user?'Data is saved on this phone and in the cloud. ':'Data is saved on this phone. ')+(S.lastBackup?'Last backup: '+dayHead(S.lastBackup)+'.':'Take a backup now and then so you never lose it.');
  if(V.cat){const c=catOf(V.cat),y=ym.slice(0,4),it=m.filter(t=>t.cat===V.cat),yi=S.tx.filter(t=>t.cat===V.cat&&String(t.date).slice(0,4)===y);
   $('#homeMain').hidden=true;
   let stu='';if(V.cat==='tuition'){const g=group(yi,t=>t.student||'(no name)');stu=`<h3>Fee received in ${y}, student-wise</h3>`+bars(g,k=>k,()=>c.color)}
@@ -306,6 +398,28 @@ function repText(){const y=ym.slice(0,4),yearMode=V.rm==='year',items=S.tx.filte
  const lines=(o,f)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>'  '+f(k)+': '+rs(o[k])).join('\n');
  return (yearMode?'Hisab for '+y:'Hisab for '+MON[+ym.slice(5)-1]+' '+y)+'\nIncome: '+rs(sum(inc))+'\n'+lines(group(inc,t=>t.cat),k=>catOf(k).name)+'\nExpenses: '+rs(sum(ex))+'\n'+lines(group(ex,t=>t.cat),k=>catOf(k).name)+'\nSaved: '+rs(sum(inc)-sum(ex))}
 
+// ---------- search & filter ----------
+let F={q:'',from:'',to:'',type:'',cat:'',mode:'',min:'',max:'',rng:'all'};
+const lastDay=(y,m)=>new Date(y,m,0).getDate();
+function setRange(r){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7);F.rng=r;
+ if(r==='tm'){F.from=t.slice(0,8)+'01';F.to=t.slice(0,8)+lastDay(y,m)}
+ else if(r==='lm'){const d=new Date(y,m-2,1),yy=d.getFullYear(),mm=d.getMonth()+1;F.from=yy+'-'+p2(mm)+'-01';F.to=yy+'-'+p2(mm)+'-'+lastDay(yy,mm)}
+ else if(r==='ty'){F.from=y+'-01-01';F.to=y+'-12-31'}else{F.from='';F.to=''}}
+function findForm(){const f=$('#findF');for(const k of ['q','from','to','type','min','max'])f[k].value=F[k];
+ const cs=cats(F.type||undefined);if(F.cat&&!cs.some(c=>c.id===F.cat))F.cat='';
+ f.cat.innerHTML='<option value="">All folders</option>'+cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${F.type?'':c.type==='inc'?' (income)':''}</option>`).join('');f.cat.value=F.cat;
+ f.mode.innerHTML='<option value="">Any</option>'+MODES().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');f.mode.value=F.mode;
+ document.querySelectorAll('[data-rng]').forEach(b=>b.classList.toggle('on',b.dataset.rng===F.rng))}
+function rFind(){const q=F.q.trim().toLowerCase(),words=q?q.split(/\s+/):[];
+ const res=S.tx.filter(t=>{const d=String(t.date);if(F.from&&d<F.from)return false;if(F.to&&d>F.to)return false;
+  if(F.type&&(t.type==='inc'?'inc':'exp')!==F.type)return false;if(F.cat&&t.cat!==F.cat)return false;if(F.mode&&t.mode!==F.mode)return false;
+  if(F.min!==''&&+t.amt<+F.min)return false;if(F.max!==''&&+t.amt>+F.max)return false;
+  if(words.length){const hay=[t.note,t.student,t.cls,catOf(t.cat).name,modeName(t.mode),t.sms,String(t.amt),fdate(t.date)].join(' ').toLowerCase();if(!words.every(w=>hay.includes(w)))return false}
+  return true});
+ const e=sum(res.filter(t=>t.type!=='inc')),i=sum(res.filter(t=>t.type==='inc')),cap=400;
+ $('#findSum').innerHTML=`<div class="fsum"><div>Found<b>${res.length}</b></div><div>Spent<b class="neg">${rs(e)}</b></div><div>Income<b class="pos">${rs(i)}</b></div></div>`;
+ $('#findRes').innerHTML=res.length?dayList(res.sort(byDate).slice(0,cap))+(res.length>cap?`<p class="mut">Showing the latest ${cap}. Narrow the dates to see the rest.</p>`:''):'<p class="mut">No entries match. Try fewer words or clear the filters.</p>'}
+
 function rSms(){
  $('#parsed').innerHTML=parsed.length?`<p style="margin:14px 0 0;font-weight:600">Found ${parsed.length} transaction${parsed.length>1?'s':''} — check and edit:</p>`+parsed.map((p,i)=>{
   const dup=p.amt&&S.tx.some(t=>+t.amt===+p.amt&&t.date===p.date&&t.type===p.type);
@@ -321,7 +435,10 @@ function render(){
  $('#mLbl').textContent=yearHdr?ym.slice(0,4):MON[+ym.slice(5)-1].slice(0,3)+' '+ym.slice(0,4);
  $('#back').hidden=V.tab==='home'&&!V.cat;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.tab));
- ['home','add','sms','loan','rep'].forEach(t=>$('#t-'+t).hidden=t!==V.tab);
+ ['home','add','sms','loan','rep','find','bin'].forEach(t=>$('#t-'+t).hidden=t!==V.tab);
+ syncUI();if(V.tab==='bin')rBin();
+ $('.mon').style.visibility=V.tab==='find'||V.tab==='loan'?'hidden':'';
+ if(V.tab==='find'){findForm();rFind()}
  const st=[...new Set(S.tx.filter(t=>t.student).map(t=>t.student))];$('#students').innerHTML=st.map(s=>`<option value="${esc(s)}">`).join('');
  rHome();rLoan();if(V.tab==='rep')rRep();
 }
@@ -361,9 +478,23 @@ let tt;function toast(m,undo){$('#tMsg').textContent=m;$('#tUndo').hidden=!undo;
 function backup(){const data=JSON.stringify({app:'my-hisab',v:2,saved:new Date().toISOString(),tx:S.tx,loan:S.loan,cat:S.cat,cards:S.cards},null,1);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='my-hisab-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
  S.lastBackup=today();save();render();toast('Backup saved in Downloads')}
-function restore(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='my-hisab')throw 0;
- let n=0;for(const k of ['tx','loan','cat'])(j[k]||[]).forEach(o=>{if(o&&o.id&&!S[k].some(x=>x.id===o.id)){if(k==='tx'&&OLDM[o.mode])o.mode=OLDM[o.mode];S[k].push(o);n++}});
- if(Array.isArray(j.cards)&&j.cards.length===3)S.cards=j.cards;save();render();toast(n+' items restored')}catch(e){toast('This is not a My Hisab backup file')}};r.readAsText(file)}
+let pendingRestore=null;
+function restore(file){const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result);if(j.app!=='my-hisab')throw 0}catch(e){toast('This is not a My Hisab backup file');return}
+ const has=(k,id)=>S[k].some(x=>x.id===id)||S.bin.some(b=>b.k===k&&b.o.id===id);
+ const nw={};let total=0;for(const k of ['tx','loan','cat']){nw[k]=(j[k]||[]).filter(o=>o&&o.id&&!has(k,o.id));total+=nw[k].length}
+ const ds=(j.tx||[]).map(t=>t.date).filter(Boolean).sort();pendingRestore={nw,cards:j.cards};
+ sheet(`<h2>Restore backup</h2><p>Backup made on <b>${esc(j.saved?dayHead(j.saved.slice(0,10)):'unknown date')}</b></p>
+ <p class="mut">It has ${(j.tx||[]).length} entries${ds.length?' from '+esc(dayHead(ds[0]))+' to '+esc(dayHead(ds[ds.length-1])):''}, ${(j.loan||[]).length} udhaar records and ${(j.cat||[]).length} custom folders.</p>
+ <p><b>${total}</b> of these are not in the app yet and will be added. Nothing already in the app is changed or deleted.</p>
+ <div class="f">${total?'<button class="go" id="doRestore">Add '+total+' items</button>':''}<button type="button" class="ghost" id="shX">${total?'Cancel':'Close'}</button></div>`)};r.readAsText(file)}
+function doRestore(){const p=pendingRestore;if(!p)return;let n=0;for(const k of ['tx','loan','cat'])p.nw[k].forEach(o=>{if(k==='tx'&&OLDM[o.mode])o.mode=OLDM[o.mode];put(k,o,1);n++});
+ if(Array.isArray(p.cards)&&p.cards.length===3&&!S.cardsUpd){S.cards=p.cards;S.cardsUpd=Date.now();save();cloudMeta();resetAdd()}
+ pendingRestore=null;close();render();toast(n+' items restored')}
+function cloudSheet(){sheet(`<h2>Cloud sync</h2>${!FB?'<p>Cloud sync is not set up yet.</p>':user?`<p>Signed in as <b>${esc(user.email||'')}</b></p><p class="mut">Every entry is saved on this phone and in your private cloud space. Only your Google account can read it.</p>${cloudErr?`<p class="warn">Last problem: ${esc(cloudErr)}</p>`:''}<button class="ghost" id="signOut" style="width:100%">Sign out</button>`:'<p>Sign in with Google so every entry is saved online automatically and you can open it on any phone.</p><button class="go" id="signIn" style="width:100%">Sign in with Google</button>'}<button type="button" class="ghost" id="shX" style="width:100%;margin-top:10px">Close</button>`)}
+function rBin(){const it=S.bin.slice().sort((a,b)=>(b.o.del||0)-(a.o.del||0));
+ $('#binList').innerHTML=it.length?it.map(({k,o})=>{const ago=Math.floor((Date.now()-(o.del||0))/DAY),left=30-ago;
+  const name=k==='tx'?title(o)+' · '+rs(+o.amt)+' · '+fdate(o.date):k==='loan'?'Udhaar: '+o.who+' · '+rs(+o.amt):'Folder: '+o.name;
+  return `<div class="hl"><span>${esc(name)}<br><small class="mut">deleted ${ago?ago+' day'+(ago>1?'s':'')+' ago':'today'} · removed for good in ${left} day${left===1?'':'s'}</small></span><button class="ghost" data-unbin="${esc(k+'|'+o.id)}">Restore</button></div>`}).join(''):'<p class="mut">Nothing here. Deleted entries stay here for 30 days.</p>'}
 
 // ---------- events ----------
 document.addEventListener('click',e=>{const b=e.target.closest('button,tr.click');if(!b)return;
@@ -374,21 +505,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr.click'
  if(b.dataset.fv){V.fv=b.dataset.fv;history.replaceState(V,'');render();return}
  if(b.dataset.rm){if(b.dataset.rm!==V.rm){V.rm=b.dataset.rm;history.replaceState(V,'');render()}return}
  if(b.dataset.cat){go({cat:b.dataset.cat});return}
+ if(b.id==='openFind'){go({tab:'find',cat:null});setTimeout(()=>$('#findF').q.focus(),50);return}
+ if(b.dataset.rng){setRange(b.dataset.rng);findForm();rFind();return}
+ if(b.id==='clrFind'){F={q:'',from:'',to:'',type:'',cat:'',mode:'',min:'',max:'',rng:'all'};findForm();rFind();return}
  if(b.id==='newCat'){newCat();return}
  if(b.id==='cardSet'){cardSet();return}
  if(b.dataset.col){shColor=b.dataset.col;document.querySelectorAll('.pal button').forEach(x=>x.classList.toggle('on',x===b));return}
- if(b.id==='delCat'){const id=V.cat,c=catOf(id);S.tx.forEach(t=>{if(t.cat===id)t.cat=c.type==='inc'?'otherinc':'other'});S.cat=S.cat.filter(x=>x.id!==id);save();history.back();toast('Folder deleted, entries moved to Others');return}
+ if(b.id==='delCat'){const id=V.cat,c=catOf(id);S.tx.filter(t=>t.cat===id).forEach(t=>put('tx',{...t,cat:c.type==='inc'?'otherinc':'other'},1));del('cat',id,1);history.back();toast('Folder deleted, entries moved to Others');return}
+ if(b.id==='signIn'){signIn();return}
+ if(b.id==='cloudInfo'){cloudSheet();return}
+ if(b.id==='signOut'){if(fb)fb.au.signOut(fb.auth);close();toast('Signed out — data stays on this phone');return}
+ if(b.id==='openBin'){go({tab:'bin',cat:null});return}
+ if(b.dataset.unbin){const [k,id]=b.dataset.unbin.split('|');unbin(k,id);toast('Restored');return}
+ if(b.id==='doRestore'){doRestore();return}
  if(b.dataset.tx){editTx(b.dataset.tx);return}
  if(b.id==='edDel'){const id=$('#edF').dataset.id;close();del('tx',id);return}
  if(b.id==='shX'){close();return}
- if(b.id==='tUndo'){if(lastDel){put(lastDel.k,lastDel.o);lastDel=null}$('#toast').hidden=true;return}
+ if(b.id==='tUndo'){if(lastDel){unbin(lastDel.k,lastDel.id);lastDel=null}$('#toast').hidden=true;return}
  if(b.dataset.p!==undefined){openP=openP===b.dataset.p?null:b.dataset.p;rLoan();return}
  if(b.dataset.dl){del('loan',b.dataset.dl);return}
  if(b.id==='smsGo'){const v=$('#smsIn').value;readSms(v);if(parsed.length)$('#smsIn').value='';return}
  if(b.dataset.sv!==undefined){if(saveParsed(+b.dataset.sv))toast('Saved');return}
  if(b.dataset.rm2!==undefined){parsed.splice(+b.dataset.rm2,1);rSms();return}
  if(b.id==='saveAll'){let n=0;for(let i=parsed.length-1;i>=0;i--)if(+parsed[i].amt>0&&saveParsed(i))n++;toast(n+' saved'+(parsed.length?' — type amounts for the rest':''));return}
- if(b.id==='bkSave'){backup();return}
+ if(b.id==='bkSave'||b.id==='bkSave2'){backup();return}
  if(b.id==='install'){if(deferred){deferred.prompt();deferred=null;b.hidden=true}return}
  if(b.id==='copySum'||b.id==='copyRep'){const keep=V.rm;if(b.id==='copySum')V.rm='month';const txt=repText();V.rm=keep;
   navigator.clipboard.writeText(txt).then(()=>toast('Copied — paste it in WhatsApp'),()=>toast('Could not copy'));return}
@@ -397,6 +537,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 $('#bkLoad').addEventListener('change',e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''});
 const upd=e=>{const t=e.target;
  if(t.dataset.i!==undefined&&parsed[+t.dataset.i]){const p=parsed[+t.dataset.i];p[t.dataset.f]=t.value;if(t.dataset.f==='type'&&e.type==='change'){p.cat=t.value==='inc'?'otherinc':'other';rSms()}return}
+ if(t.form&&t.form.id==='findF'&&t.name){F[t.name]=t.value;if(t.name==='from'||t.name==='to')F.rng='';if(t.name==='type'||t.name==='from'||t.name==='to')findForm();rFind();return}
  if(e.type!=='change'||!t.form)return;
  if(t.name==='type'&&(t.form.id==='addF'||t.form.id==='edF'))fillCats(t.form);
  if(t.name==='cat')t.form.querySelector('.tuit').hidden=t.value!=='tuition'};
@@ -406,7 +547,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Obj
  if(f.id==='edF'){const o=S.tx.find(x=>x.id===f.dataset.id);if(o)put('tx',readTx(f,o));close();toast('Updated')}
  if(f.id==='loanF'){put('loan',{id:nid(),who:d.who.trim(),kind:d.kind,amt:+d.amt,date:d.date,note:d.note.trim(),ts:Date.now()});openP=d.who.trim();rLoan();f.amt.value='';f.note.value='';f.who.value='';toast('Saved')}
  if(f.id==='catF'){const type=d.ctype;put('cat',{id:'c'+nid(),name:d.name.trim(),color:shColor,kw:[],type});V.fv=type;close();toast('Folder created')}
- if(f.id==='cardF'){S.cards=[0,1,2].map(i=>({name:(d['n'+i]||'').trim()||'Card '+(i+1),last4:(d['l'+i]||'').trim()}));save();resetAdd();close();toast('Cards saved')}
+ if(f.id==='cardF'){S.cards=[0,1,2].map(i=>({name:(d['n'+i]||'').trim()||'Card '+(i+1),last4:(d['l'+i]||'').trim()}));S.cardsUpd=Date.now();save();cloudMeta();resetAdd();close();toast('Cards saved')}
 });
 $('#loanF').date.value=today();
 
@@ -414,7 +555,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-resetAdd();render();
+purge();resetAdd();render();cloudInit();
 try{const q=new URLSearchParams(location.search),sh=[q.get('title'),q.get('text')].filter(Boolean).join(' ');
  if(sh){history.replaceState(V,'',location.pathname);readSms(sh)}}catch(e){}
 }
