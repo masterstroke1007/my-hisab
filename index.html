@@ -59,6 +59,10 @@ textarea{min-height:130px;resize:vertical}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:block;padding:10px;min-height:44px}
 .seg input:checked+span,.seg button.on span{background:var(--red);color:#fff}
+.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.toL[hidden],.catL[hidden]{display:none!important}
+.cbill{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.cbill div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}.cbill div:last-child{border:0}.cbill b{white-space:nowrap}
 .tuit{border-left:4px solid var(--acc);padding-left:10px;display:grid;gap:10px}
 .go{border:0;background:var(--red);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:17px;min-height:50px}
 .go.alt{background:var(--acc);color:#1d1416}
@@ -115,7 +119,7 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
 <header>
  <div class="top"><button class="hb" id="back" aria-label="Back" hidden>←</button><h1>My Hisab</h1>
   <div class="mon"><button class="hb" id="mPrev" aria-label="Previous">‹</button><span id="mLbl"></span><button class="hb" id="mNext" aria-label="Next">›</button></div></div>
- <nav><button data-tab="home">Home</button><button data-tab="add">Add</button><button data-tab="sms">SMS</button><button data-tab="loan">Udhaar</button><button data-tab="rep">Reports</button></nav>
+ <nav><button data-tab="home">Home</button><button data-tab="add">Add</button><button data-tab="acc">Accounts</button><button data-tab="loan">Udhaar</button><button data-tab="rep">Reports</button></nav>
 </header>
 
 <div class="wrap">
@@ -136,7 +140,7 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
   <div class="card"><h2>Backup &amp; settings</h2>
    <p class="mut" id="bkInfo"></p>
    <div class="bk"><button class="go" id="bkSave">Download backup</button><label class="ghost">Restore backup<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
-   <button class="ghost" id="cardSet" style="width:100%;margin-top:10px">Card names (Card 1, 2, 3)</button>
+   <button class="ghost" data-tab="acc" style="width:100%;margin-top:10px">Accounts &amp; cards</button>
    <button class="ghost" id="openBin" style="width:100%;margin-top:10px">Recently deleted</button>
    <button class="go alt" id="install" hidden style="width:100%;margin-top:10px">Install as app</button>
   </div>
@@ -144,6 +148,7 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
 </section>
 
 <section id="t-add" hidden>
+ <button class="sbar" data-tab="sms"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Add from bank SMS (paste or share)</button>
  <div class="card"><h2>Add an entry</h2><form class="f" id="addF"></form></div>
 </section>
 
@@ -165,7 +170,7 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
    <label>Person<input name="who" list="people" required placeholder="Name"></label><datalist id="people"></datalist>
    <label>What happened<select name="kind"><option value="gave">I lent money</option><option value="took">I borrowed money</option><option value="got">I got money back</option><option value="paid">I paid money back</option></select></label>
    <div class="two"><label>Amount (₹)<input name="amt" type="number" inputmode="decimal" min="0" step="any" required></label><label>Date<input name="date" type="date" required></label></div>
-   <label>Note<input name="note" placeholder="e.g. for wedding"></label>
+   <div class="two"><label>Note<input name="note" placeholder="e.g. for wedding"></label><label>Paid from / received in<select name="acc" id="loanAcc"></select></label></div>
    <button class="go">Save</button>
   </form></div>
  <div class="card"><h2>People</h2><div id="people-list"></div></div>
@@ -177,12 +182,17 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
    <label>Search<input name="q" type="search" placeholder="Name, note, shop, amount…"></label>
    <div class="chips"><button type="button" data-rng="tm">This month</button><button type="button" data-rng="lm">Last month</button><button type="button" data-rng="ty">This year</button><button type="button" data-rng="all">All time</button></div>
    <div class="two"><label>From<input name="from" type="date"></label><label>To<input name="to" type="date"></label></div>
-   <div class="two"><label>Type<select name="type"><option value="">All</option><option value="exp">Expense</option><option value="inc">Income</option></select></label><label>Folder<select name="cat"></select></label></div>
-   <label>Paid / received by<select name="mode"></select></label>
+   <div class="two"><label>Type<select name="type"><option value="">All</option><option value="exp">Expense</option><option value="inc">Income</option><option value="tr">Transfer</option></select></label><label>Folder<select name="cat"></select></label></div>
+   <label>Account<select name="mode"></select></label>
    <div class="two"><label>Min ₹<input name="min" type="number" inputmode="decimal" min="0" step="any"></label><label>Max ₹<input name="max" type="number" inputmode="decimal" min="0" step="any"></label></div>
    <button type="button" class="ghost" id="clrFind">Clear all filters</button>
   </form></div>
  <div class="card"><div id="findSum"></div><div id="findRes"></div></div>
+</section>
+
+<section id="t-acc" hidden>
+ <div id="accView"></div>
+ <div id="accMain"><div class="card" id="netw"></div><div class="card"><h2>Your accounts</h2><p class="mut">Tap an account to see its entries, set its balance, or pay a card bill.</p><div id="accList"></div></div></div>
 </section>
 
 <section id="t-bin" hidden>
@@ -238,10 +248,16 @@ const INCIDS=DEF.filter(c=>c.type==='inc').map(c=>c.id);
 
 // ---------- storage ----------
 const LK='hisab-v1';
-const S={tx:[],loan:[],cat:[],bin:[],cards:[{name:'Card 1',last4:''},{name:'Card 2',last4:''},{name:'Card 3',last4:''}],cardsUpd:0,lastBackup:null};
-try{const j=JSON.parse(localStorage.getItem(LK)||'{}')||{};for(const k of ['tx','loan','cat','bin'])if(Array.isArray(j[k]))S[k]=j[k];if(Array.isArray(j.cards)&&j.cards.length===3)S.cards=j.cards;S.cardsUpd=j.cardsUpd||0;S.lastBackup=j.lastBackup||null}catch(e){}
+const S={tx:[],loan:[],cat:[],acc:[],bin:[],cards:[{name:'Card 1',last4:''},{name:'Card 2',last4:''},{name:'Card 3',last4:''}],cardsUpd:0,lastBackup:null};
+try{const j=JSON.parse(localStorage.getItem(LK)||'{}')||{};for(const k of ['tx','loan','cat','acc','bin'])if(Array.isArray(j[k]))S[k]=j[k];if(Array.isArray(j.cards)&&j.cards.length===3)S.cards=j.cards;S.cardsUpd=j.cardsUpd||0;S.lastBackup=j.lastBackup||null}catch(e){}
 const OLDM={Cash:'cash',UPI:'upi',Bank:'bank',Card:'card1'};
 S.tx.forEach(t=>{if(OLDM[t.mode])t.mode=OLDM[t.mode];if(t.type==='inc'&&!INCIDS.includes(t.cat)&&!S.cat.some(c=>c.id===t.cat))t.cat='otherinc'});
+// default accounts (fixed ids so every phone makes the same ones; upd:1 so your own edits always win)
+const ACCMAP={cash:'cash',upi:'bank1',bank:'bank1',card1:'card1',card2:'card2',card3:'card3'};
+function ensureAccounts(){const has=id=>S.acc.some(a=>a.id===id)||S.bin.some(b=>b.k==='acc'&&b.o.id===id);
+ const d=[{id:'cash',name:'Cash',kind:'cash'},{id:'bank1',name:'Bank account',kind:'bank'},...S.cards.map((c,i)=>({id:'card'+(i+1),name:c.name||'Card '+(i+1),kind:'card',last4:c.last4||''}))];
+ d.forEach(a=>{if(!has(a.id))S.acc.push({open:0,last4:'',limit:0,billDay:0,dueDay:0,...a,upd:1})})}
+ensureAccounts();
 const save=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){toast('Could not save — phone storage may be full')}};
 save();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -270,7 +286,7 @@ function applyRemote(k,r){if(!r||!r.id)return false;const id=r.id,li=S[k].findIn
  if(li>=0)S[k].splice(li,1);const bj=S.bin.findIndex(b=>b.k===k&&b.o.id===id);if(bj>=0)S.bin.splice(bj,1);
  if(r.del)S.bin.push({k,o:r});else S[k].push(r);return true}
 function listen(){const uid=user.uid,fs=fb.fs;
- for(const k of ['tx','loan','cat']){let first=true;
+ for(const k of ['tx','loan','cat','acc']){let first=true;
   unsubs.push(fs.onSnapshot(fs.collection(fb.db,'users',uid,k),{includeMetadataChanges:true},sn=>{let ch=false;
    sn.docChanges().forEach(c=>{const id=c.doc.id;
     if(c.type==='removed'){const n=S[k].length+S.bin.length;S[k]=S[k].filter(x=>x.id!==id);S.bin=S.bin.filter(b=>!(b.k===k&&b.o.id===id));if(n!==S[k].length+S.bin.length)ch=true}
@@ -304,24 +320,42 @@ function syncUI(){const el=$('#sync');if(!el)return;let c='',t='',btn='';
 addEventListener('online',()=>{if(FB&&!fb)cloudInit();syncUI()});addEventListener('offline',syncUI);
 
 // ---------- helpers ----------
-const MODES=()=>[['cash','Cash'],['upi','UPI'],['bank','Bank'],['card1',S.cards[0].name||'Card 1'],['card2',S.cards[1].name||'Card 2'],['card3',S.cards[2].name||'Card 3']];
-const modeName=m=>(MODES().find(x=>x[0]===m)||[0,m||''])[1];
+const KINDS={cash:'Cash',bank:'Bank account',wallet:'Wallet',card:'Credit card'},KORD=['cash','bank','wallet','card'];
+const accs=()=>S.acc.slice().sort((a,b)=>KORD.indexOf(a.kind)-KORD.indexOf(b.kind)||String(a.name).localeCompare(b.name));
+const accById=id=>S.acc.find(a=>a.id===id);
+const accName=id=>(accById(id)||{name:'(deleted account)'}).name;
+const accOf=t=>t.acc||ACCMAP[t.mode]||'cash';
+const accOpts=(sel,ex)=>accs().filter(a=>a.id!==ex).map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(a.name)}</option>`).join('');
+const isExp=t=>t.type==='exp'||!t.type,isInc=t=>t.type==='inc',isTr=t=>t.type==='tr';
+// loan kinds: money into (+1) or out of (-1) the account
+const LSIGN={gave:-1,took:1,got:1,paid:-1};
+function bal(id,upto){const a=accById(id);let b=+(a&&a.open)||0;
+ for(const t of S.tx){if(upto&&String(t.date)>upto)continue;const v=+t.amt||0;if(isTr(t)){if(t.acc===id)b-=v;if(t.to===id)b+=v}else if(accOf(t)===id)b+=isInc(t)?v:-v}
+ for(const l of S.loan){if(upto&&String(l.date)>upto)continue;if((l.acc||'cash')===id)b+=(LSIGN[l.kind]||0)*(+l.amt||0)}
+ return b}
+const usedAcc=id=>S.tx.some(t=>accOf(t)===id||t.to===id)||S.loan.some(l=>(l.acc||'cash')===id);
+const ymd=(y,m,d)=>{const dt=new Date(y,m-1,Math.min(d,new Date(y,m,0).getDate()));return dt.getFullYear()+'-'+p2(dt.getMonth()+1)+'-'+p2(dt.getDate())};
+function cardInfo(a){const out=-bal(a.id);if(!a.billDay)return {out};const t=today(),y=+t.slice(0,4),m=+t.slice(5,7),d=+t.slice(8);
+ const bm=d>=a.billDay?m:m-1,bill=ymd(y,bm,a.billDay),due=a.dueDay?ymd(y,a.dueDay>a.billDay?bm:bm+1,a.dueDay):'';
+ const billAmt=Math.max(0,-bal(a.id,bill)),paid=sum(S.tx.filter(x=>isTr(x)&&x.to===a.id&&String(x.date)>bill));
+ return {out,bill,due,billAmt,paid,left:Math.max(0,billAmt-paid)}}
 const cats=type=>[...DEF,...S.cat.map(c=>({...c,type:c.type||'exp'}))].filter(c=>!type||c.type===type);
 const catOf=id=>cats().find(c=>c.id===id)||DEF.find(c=>c.id==='other');
 const fsvg=c=>`<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 5a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="${esc(c)}"/><path d="M2 11h36v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#fff" opacity=".22"/><path d="M2 11h36" stroke="#fff" stroke-opacity=".5"/></svg>`;
 const fdate=d=>{const [y,m,dd]=String(d).split('-');return +dd+' '+(MON[+m-1]||'').slice(0,3)};
 const dayHead=d=>{const [y,m,dd]=d.split('-').map(Number);return WD[new Date(y,m-1,dd).getDay()]+', '+dd+' '+MON[m-1].slice(0,3)+' '+y};
 const title=t=>t.cat==='tuition'&&t.student?t.student+(t.cls?' ('+t.cls+')':''):t.note||catOf(t.cat).name;
-const txRow=t=>{const c=catOf(t.cat),inc=t.type==='inc';const sub=[c.name,modeName(t.mode),t.feeMonth?'fee for '+MON[+t.feeMonth.slice(5)-1].slice(0,3)+' '+t.feeMonth.slice(0,4):'',t.cat==='tuition'&&t.note?t.note:''].filter(Boolean).join(' · ');
+const txRow=t=>{if(isTr(t))return `<button class="row" data-tx="${esc(t.id)}"><span class="dot" style="background:var(--mut)"></span><span class="rt"><b>${esc(t.note||'Transfer')}</b><small>${esc('Transfer · '+accName(t.acc)+' → '+accName(t.to))}</small></span><span class="ra mut">⇄ ${rs(+t.amt)}</span></button>`;
+ const c=catOf(t.cat),inc=isInc(t);const sub=[c.name,accName(accOf(t)),t.feeMonth?'fee for '+MON[+t.feeMonth.slice(5)-1].slice(0,3)+' '+t.feeMonth.slice(0,4):'',t.cat==='tuition'&&t.note?t.note:''].filter(Boolean).join(' · ');
  return `<button class="row" data-tx="${esc(t.id)}"><span class="dot" style="background:${esc(c.color)}"></span><span class="rt"><b>${esc(title(t))}</b><small>${esc(sub)}</small></span><span class="ra ${inc?'pos':''}">${inc?'+':''}${rs(+t.amt)}</span></button>`};
 const byDate=(a,b)=>String(b.date).localeCompare(a.date)||(b.ts||0)-(a.ts||0);
 function dayList(items){if(!items.length)return '';const g={};items.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
- return Object.keys(g).sort().reverse().map(d=>{const e=sum(g[d].filter(t=>t.type!=='inc')),i=sum(g[d].filter(t=>t.type==='inc'));
+ return Object.keys(g).sort().reverse().map(d=>{const e=sum(g[d].filter(isExp)),i=sum(g[d].filter(isInc));
   return `<div class="day">${esc(dayHead(d))}<span>${e?'spent '+rs(e):''}${e&&i?' · ':''}${i?'got '+rs(i):''}</span></div>`+g[d].sort(byDate).map(txRow).join('')}).join('')}
 const bars=(obj,lab,col)=>{const ks=Object.keys(obj).filter(k=>obj[k]).sort((a,b)=>obj[b]-obj[a]);if(!ks.length)return '<p class="mut">Nothing yet.</p>';const mx=Math.max(...ks.map(k=>obj[k]));
  return ks.map(k=>`<div class="br"><span>${esc(lab(k))}</span><b>${rs(obj[k])}</b><i class="bar"><i style="width:${obj[k]/mx*100}%;background:${esc(col(k))}"></i></i></div>`).join('')};
 const group=(items,key)=>{const o={};items.forEach(t=>{const k=key(t);o[k]=(o[k]||0)+(+t.amt||0)});return o};
-const MCOL={cash:'#2e8b57',upi:'#2980b9',bank:'#6d4c41',card1:'#c0392b',card2:'#8e44ad',card3:'#d35400'};
+const KCOL={cash:'#2e8b57',bank:'#2980b9',wallet:'#16a085',card:'#c0392b'};
 
 // ---------- navigation (in-app back + phone back) ----------
 let V={tab:'home',cat:null,fv:'exp',rm:'month',sh:0};
@@ -331,25 +365,62 @@ history.replaceState(V,'');
 addEventListener('popstate',e=>{V={...(e.state||{tab:'home',cat:null,fv:'exp',rm:'month'}),sh:(e.state&&e.state.sh)||0};if(!V.sh)$('#sheet').hidden=true;render()});
 
 // ---------- entry form (shared by Add and Edit) ----------
-function txForm(t,edit){t=t||{type:'exp',date:today(),mode:'cash',cat:'ration'};
- return `<div class="seg"><label><input type="radio" name="type" value="exp"${t.type!=='inc'?' checked':''}><span>Expense</span></label><label><input type="radio" name="type" value="inc"${t.type==='inc'?' checked':''}><span>Income</span></label></div>
+let lastAcc={exp:'cash',inc:'bank1'};try{Object.assign(lastAcc,JSON.parse(localStorage.getItem('hisab-lastacc')||'{}'))}catch(e){}
+function txForm(t,edit){t=t||{type:'exp',date:today(),cat:'ration'};const ty=t.type||'exp',ac=t.acc||(t.mode?accOf(t):lastAcc[ty==='inc'?'inc':'exp']);
+ const r=(v,l)=>`<label><input type="radio" name="type" value="${v}"${ty===v?' checked':''}><span>${l}</span></label>`;
+ return `<div class="seg s3">${r('exp','Expense')}${r('inc','Income')}${r('tr','Transfer')}</div>
  <div class="two"><label>Amount (₹)<input name="amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(t.amt||'')}" required></label><label>Date<input name="date" type="date" value="${esc(t.date)}" required></label></div>
- <div class="two"><label>Folder<select name="cat" data-sel="${esc(t.cat)}"></select></label><label>Paid / received by<select name="mode">${MODES().map(([k,n])=>`<option value="${k}"${k===t.mode?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+ <div class="two"><label class="catL">Folder<select name="cat" data-sel="${esc(t.cat||'')}"></select></label><label><span class="accT">From account</span><select name="acc">${accOpts(ac)}</select></label><label class="toL">To account<select name="to">${accOpts(t.to||'cash')}</select></label></div>
+ <p class="mut trHelp">Moving your own money: ATM withdrawal (Bank → Cash), card bill payment (Bank → Card), bank to bank. Not counted as expense or income.</p>
  <div class="tuit"${t.cat==='tuition'?'':' hidden'}><div class="two"><label>Student name<input name="student" list="students" value="${esc(t.student||'')}"></label><label>Class<input name="cls" value="${esc(t.cls||'')}" placeholder="e.g. X-A"></label></div><label>Fee for month<input name="feeMonth" type="month" value="${esc(t.feeMonth||ym)}"></label></div>
  <label>Note / details<input name="note" value="${esc(t.note||'')}" placeholder="e.g. milk, petrol pump, installment 2"></label>
  ${t.sms?`<div class="raw">${esc(t.sms)}</div>`:''}
  <button class="go">${edit?'Save changes':'Save'}</button>${edit?'<div class="two"><button type="button" class="del" id="edDel">Delete</button><button type="button" class="ghost" id="shX">Close</button></div>':''}`}
-function fillCats(f){const type=f.querySelector('[name=type]:checked').value,sel=f.querySelector('[name=cat]');const want=sel.value||sel.dataset.sel;
- sel.innerHTML=cats(type).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
- sel.value=cats(type).some(c=>c.id===want)?want:cats(type)[0].id;f.querySelector('.tuit').hidden=sel.value!=='tuition'}
-function readTx(f,base){const d=Object.fromEntries(new FormData(f));const o={...(base||{id:nid(),ts:Date.now(),src:'hand'}),type:d.type,amt:+d.amt,cat:d.cat,date:d.date,mode:d.mode,note:(d.note||'').trim()};
- if(d.cat==='tuition'){o.student=(d.student||'').trim();o.cls=(d.cls||'').trim();o.feeMonth=d.feeMonth||''}else{delete o.student;delete o.cls;delete o.feeMonth}return o}
-function resetAdd(){const f=$('#addF'),keep=f.innerHTML?{type:f.querySelector('[name=type]:checked').value,cat:f.cat.value,date:f.date.value,mode:f.mode.value}:null;
+function fillCats(f){const type=f.querySelector('[name=type]:checked').value,sel=f.querySelector('[name=cat]'),tr=type==='tr';
+ f.querySelector('.catL').hidden=tr;f.querySelector('.toL').hidden=!tr;f.querySelector('.trHelp').hidden=!tr;
+ f.querySelector('.accT').textContent=type==='inc'?'Received in':'From account';
+ if(!tr){const want=sel.value||sel.dataset.sel;sel.innerHTML=cats(type).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');sel.value=cats(type).some(c=>c.id===want)?want:cats(type)[0].id}
+ f.querySelector('.tuit').hidden=tr||sel.value!=='tuition'}
+function readTx(f,base){const d=Object.fromEntries(new FormData(f)),tr=d.type==='tr';const o={...(base||{id:nid(),ts:Date.now(),src:'hand'}),type:d.type,amt:+d.amt,cat:tr?'':d.cat,date:d.date,acc:d.acc,note:(d.note||'').trim()};
+ delete o.mode;if(tr)o.to=d.to;else delete o.to;
+ if(!tr&&d.cat==='tuition'){o.student=(d.student||'').trim();o.cls=(d.cls||'').trim();o.feeMonth=d.feeMonth||''}else{delete o.student;delete o.cls;delete o.feeMonth}
+ if(!tr){lastAcc[d.type]=d.acc;try{localStorage.setItem('hisab-lastacc',JSON.stringify(lastAcc))}catch(e){}}return o}
+function resetAdd(pre){const f=$('#addF'),keep=pre||(f.innerHTML?{type:f.querySelector('[name=type]:checked').value,cat:f.cat.value,date:f.date.value,acc:f.acc.value,to:f.to.value}:null);
  f.innerHTML=txForm(keep?{...keep}:null);fillCats(f)}
 
-// ---------- render ----------
+// ---------- accounts page ----------
+function rAcc(){
+ const P={};S.loan.forEach(l=>{const k=String(l.who).trim();P[k]=(P[k]||0)-(LSIGN[l.kind]||0)*(+l.amt||0)});
+ let get=0,give=0;Object.values(P).forEach(v=>{if(v>0)get+=v;else give-=v});
+ let money=0,owe=0;S.acc.forEach(a=>{const b=bal(a.id);if(a.kind==='card')owe+=-b;else money+=b});
+ const nw=money-owe+get-give;
+ if(V.acc){const a=accById(V.acc);if(!a){$('#accView').innerHTML='<div class="card"><p class="mut">This account was deleted.</p></div>';return}
+  const b=bal(a.id),it=S.tx.filter(t=>accOf(t)===a.id||t.to===a.id).sort(byDate),ci=a.kind==='card'?cardInfo(a):null;
+  let card='';if(ci){card=`<div class="lsum" style="margin-top:12px"><div><span class="mut">Outstanding</span><b class="${ci.out>0?'neg':''}">${rs(Math.max(0,ci.out))}</b></div><div><span class="mut">${a.limit?'Available of '+rs(a.limit):'Limit not set'}</span><b>${a.limit?rs(a.limit-Math.max(0,ci.out)):'–'}</b></div></div>`+
+   (ci.bill?`<div class="cbill"><div><span>Last bill (${esc(dayHead(ci.bill))})</span><b>${rs(ci.billAmt)}</b></div><div><span>Paid since bill</span><b class="pos">${rs(ci.paid)}</b></div><div><span>Still to pay${ci.due?' by '+esc(dayHead(ci.due)):''}</span><b class="${ci.left?'neg':'pos'}">${ci.left?rs(ci.left):'Paid ✓'}</b></div></div>`:'<p class="mut">Add the bill date and due date (Edit) to see bill and due amount.</p>')+
+   `<button class="go alt" data-pay="${esc(a.id)}" style="width:100%;margin-top:10px">Pay card bill</button>`}
+  $('#accView').innerHTML=`<div class="card"><div class="hd"><div><h2 style="margin:0">${esc(a.name)}</h2><span class="mut">${esc(KINDS[a.kind]||'')}${a.last4?' · ••'+esc(a.last4):''}</span></div>${a.kind==='card'?'':`<b class="big ${b<0?'neg':''}" style="font-size:30px">${rs(b)}</b>`}</div>${card}
+   <button class="ghost" data-eacc="${esc(a.id)}" style="width:100%;margin-top:10px">Edit account / set balance</button></div>
+   <div class="card"><h2>Entries</h2>${dayList(it.slice(0,300))||'<p class="mut">No entries in this account yet.</p>'}</div>`;
+  $('#accMain').hidden=true;return}
+ $('#accMain').hidden=false;$('#accView').innerHTML='';
+ $('#netw').innerHTML=`<div class="mut">Net worth</div><div class="big ${nw<0?'neg':''}">${rs(nw)}</div>
+  <div class="side" style="margin-top:8px"><div><span>Cash, bank &amp; wallets</span><b>${rs(money)}</b></div><div><span>Credit cards owed</span><b class="${owe>0?'neg':''}">${owe>0?'-':''}${rs(Math.max(0,owe))}</b></div><div><span>Udhaar to get</span><b class="pos">${rs(get)}</b></div><div><span>Udhaar to pay</span><b class="${give?'neg':''}">${give?'-':''}${rs(give)}</b></div></div>`;
+ $('#accList').innerHTML=accs().map(a=>{const b=bal(a.id),card=a.kind==='card',ci=card?cardInfo(a):null;
+  return `<button class="row" data-acc="${esc(a.id)}"><span class="dot" style="background:${KCOL[a.kind]||'#7f8c8d'}"></span><span class="rt"><b>${esc(a.name)}</b><small>${esc(KINDS[a.kind]||'')}${a.last4?' · ••'+esc(a.last4):''}${ci&&ci.left?' · due '+rs(ci.left)+(ci.due?' by '+fdate(ci.due):''):''}</small></span><span class="ra ${card?(b<0?'neg':''):(b<0?'neg':'')}">${card?(b<0?rs(-b)+' owed':'₹0 owed'):rs(b)}</span></button>`}).join('')+'<button class="ghost" id="newAcc" style="width:100%;margin-top:12px">+ Add account</button>';
+}
+function accSheet(id){const a=id?accById(id):{kind:'bank',name:'',last4:'',limit:0,billDay:0,dueDay:0},b=id?bal(id):0,card=a.kind==='card';
+ sheet(`<h2>${id?'Edit account':'New account'}</h2><form class="f" id="accF" data-id="${esc(id||'')}">
+ <label>Name<input name="name" value="${esc(a.name)}" required placeholder="e.g. SBI Savings, HDFC Credit"></label>
+ <div class="two"><label>Type<select name="kind">${KORD.map(k=>`<option value="${k}"${k===a.kind?' selected':''}>${KINDS[k]}</option>`).join('')}</select></label><label>Last 4 digits<input name="last4" value="${esc(a.last4||'')}" inputmode="numeric" maxlength="4" placeholder="for SMS"></label></div>
+ <label><span class="balT">${card?'Outstanding today (₹)':'Balance today (₹)'}</span><input name="bal" type="number" step="any" inputmode="decimal" value="${esc(Math.round((card?-b:b)*100)/100)}"></label>
+ <p class="mut">Type what your ${card?'card app':'bank / wallet'} shows today. The app adjusts the starting balance so it matches.</p>
+ <div class="cardF"${card?'':' hidden'}><div class="two"><label>Credit limit (₹)<input name="limit" type="number" inputmode="decimal" value="${esc(a.limit||'')}"></label><label>Bill date (day)<input name="billDay" type="number" min="1" max="31" value="${esc(a.billDay||'')}" placeholder="e.g. 15"></label></div><label>Payment due date (day)<input name="dueDay" type="number" min="1" max="31" value="${esc(a.dueDay||'')}" placeholder="e.g. 5"></label></div>
+ <button class="go">Save</button>${id?'<button type="button" class="del" id="delAcc">Delete account</button>':''}<button type="button" class="ghost" id="shX">Close</button></form>`)}
+
+// ---------- render ----------// ---------- render ----------
 function rHome(){
- const m=S.tx.filter(t=>String(t.date).slice(0,7)===ym),ex=m.filter(t=>t.type!=='inc'),inc=m.filter(t=>t.type==='inc');
+ const m=S.tx.filter(t=>String(t.date).slice(0,7)===ym),ex=m.filter(isExp),inc=m.filter(isInc);
  const te=sum(ex),ti=sum(inc);
  $('#tot').textContent=rs(te);$('#inc').textContent=rs(ti);$('#bach').textContent=rs(ti-te);$('#bach').className=ti-te<0?'neg':'pos';$('#cnt').textContent=m.length;
  document.querySelectorAll('[data-fv]').forEach(b=>b.classList.toggle('on',b.dataset.fv===V.fv));
@@ -376,47 +447,48 @@ function rLoan(){
  $('#lGet').textContent=rs(g);$('#lGive').textContent=rs(gv);
  $('#people').innerHTML=names.map(k=>`<option value="${esc(k)}">`).join('');
  $('#people-list').innerHTML=names.length?names.map(k=>{const p=P[k],v=p.net;
-  return `<div class="pc"><button class="ph" data-p="${esc(k)}"><b>${esc(k)}</b><span>${v>0?'To get from them':v<0?'To pay them':'All settled'}<strong class="${v>0?'pos':v<0?'neg':''}">${rs(Math.abs(v))}</strong></span></button>${openP===k?`<div class="hist">${p.items.sort(byDate).map(l=>`<div class="hl"><span>${esc(fdate(l.date))} · ${esc((KIND[l.kind]||KIND.gave)[0])}${l.note?' · '+esc(l.note):''}</span><b>${rs(+l.amt)}</b><button class="x" data-dl="${esc(l.id)}" aria-label="Delete">×</button></div>`).join('')}</div>`:''}</div>`}).join(''):'<p class="mut">No udhaar recorded yet.</p>';
+  return `<div class="pc"><button class="ph" data-p="${esc(k)}"><b>${esc(k)}</b><span>${v>0?'To get from them':v<0?'To pay them':'All settled'}<strong class="${v>0?'pos':v<0?'neg':''}">${rs(Math.abs(v))}</strong></span></button>${openP===k?`<div class="hist">${p.items.sort(byDate).map(l=>`<div class="hl"><span>${esc(fdate(l.date))} · ${esc((KIND[l.kind]||KIND.gave)[0])}${l.note?' · '+esc(l.note):''}</span><b>${rs(+l.amt)}</b><small class="mut">${esc(accName(l.acc||'cash'))}</small><button class="x" data-dl="${esc(l.id)}" aria-label="Delete">×</button></div>`).join('')}</div>`:''}</div>`}).join(''):'<p class="mut">No udhaar recorded yet.</p>';
 }
 
 function rRep(){
  document.querySelectorAll('[data-rm]').forEach(b=>b.classList.toggle('on',b.dataset.rm===V.rm));
  const y=ym.slice(0,4),yearMode=V.rm==='year';
  const items=S.tx.filter(t=>String(t.date).slice(0,yearMode?4:7)===(yearMode?y:ym));
- const ex=items.filter(t=>t.type!=='inc'),inc=items.filter(t=>t.type==='inc'),te=sum(ex),ti=sum(inc);
+ const ex=items.filter(isExp),inc=items.filter(isInc),te=sum(ex),ti=sum(inc);
  const label=yearMode?'Year '+y:MON[+ym.slice(5)-1]+' '+y;
  let h=`<div class="card"><h2>${esc(label)}</h2><div class="lsum"><div><span class="mut">Income</span><b class="pos">${rs(ti)}</b></div><div><span class="mut">Expenses</span><b class="neg">${rs(te)}</b></div></div><p style="margin:10px 0 0;font-weight:700">Saved: <span class="${ti-te<0?'neg':'pos'}">${rs(ti-te)}</span>${yearMode&&te?` · average spend ${rs(te/(y===today().slice(0,4)?+today().slice(5,7):12))}/month`:''}</p><button class="ghost" id="copyRep" style="margin-top:10px">Copy report</button></div>`;
- if(yearMode){let rows='';for(let i=0;i<12;i++){const k=y+'-'+p2(i+1),mi=S.tx.filter(t=>String(t.date).slice(0,7)===k),e=sum(mi.filter(t=>t.type!=='inc')),n=sum(mi.filter(t=>t.type==='inc'));
+ if(yearMode){let rows='';for(let i=0;i<12;i++){const k=y+'-'+p2(i+1),mi=S.tx.filter(t=>String(t.date).slice(0,7)===k),e=sum(mi.filter(isExp)),n=sum(mi.filter(isInc));
    rows+=`<tr class="click" data-ym="${k}"><td>${MON[i].slice(0,3)}</td><td class="pos">${n?rs(n):'–'}</td><td class="neg">${e?rs(e):'–'}</td><td class="${n-e<0?'neg':''}">${n||e?rs(n-e):'–'}</td></tr>`}
   h+=`<div class="card"><h2>Month by month</h2><p class="mut">Tap a month to open it.</p><div class="scroll"><table><thead><tr><th>Month</th><th>Income</th><th>Spent</th><th>Saved</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="pos">${rs(ti)}</td><td class="neg">${rs(te)}</td><td>${rs(ti-te)}</td></tr></tfoot></table></div></div>`}
  h+=`<div class="card"><h2>Expenses by folder</h2>${bars(group(ex,t=>t.cat),k=>catOf(k).name,k=>catOf(k).color)}</div>`;
  h+=`<div class="card"><h2>Income by source</h2>${bars(group(inc,t=>t.cat),k=>catOf(k).name,k=>catOf(k).color)}</div>`;
- h+=`<div class="card"><h2>Spent by payment mode</h2><p class="mut">Use this to match your credit card bills.</p>${bars(group(ex,t=>t.mode||'cash'),modeName,k=>MCOL[k]||'#7f8c8d')}</div>`;
+ h+=`<div class="card"><h2>Spent from each account</h2><p class="mut">Use this to match your bank and credit card statements.</p>${bars(group(ex,accOf),accName,k=>KCOL[(accById(k)||{}).kind]||'#7f8c8d')}</div>`;
+ const trs=items.filter(isTr);if(trs.length)h+=`<div class="card"><h2>Transfers (not counted above)</h2>${bars(group(trs,t=>t.acc+'>'+t.to),k=>{const [a,b]=k.split('>');return accName(a)+' → '+accName(b)},()=>'#7f8c8d')}</div>`;
  $('#rep').innerHTML=h;
 }
-function repText(){const y=ym.slice(0,4),yearMode=V.rm==='year',items=S.tx.filter(t=>String(t.date).slice(0,yearMode?4:7)===(yearMode?y:ym)),ex=items.filter(t=>t.type!=='inc'),inc=items.filter(t=>t.type==='inc');
+function repText(){const y=ym.slice(0,4),yearMode=V.rm==='year',items=S.tx.filter(t=>String(t.date).slice(0,yearMode?4:7)===(yearMode?y:ym)),ex=items.filter(isExp),inc=items.filter(isInc);
  const lines=(o,f)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>'  '+f(k)+': '+rs(o[k])).join('\n');
  return (yearMode?'Hisab for '+y:'Hisab for '+MON[+ym.slice(5)-1]+' '+y)+'\nIncome: '+rs(sum(inc))+'\n'+lines(group(inc,t=>t.cat),k=>catOf(k).name)+'\nExpenses: '+rs(sum(ex))+'\n'+lines(group(ex,t=>t.cat),k=>catOf(k).name)+'\nSaved: '+rs(sum(inc)-sum(ex))}
 
 // ---------- search & filter ----------
-let F={q:'',from:'',to:'',type:'',cat:'',mode:'',min:'',max:'',rng:'all'};
+let F={q:'',from:'',to:'',type:'',cat:'',mode:'',min:'',max:'',rng:'all'};/* mode = account id */
 const lastDay=(y,m)=>new Date(y,m,0).getDate();
 function setRange(r){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7);F.rng=r;
  if(r==='tm'){F.from=t.slice(0,8)+'01';F.to=t.slice(0,8)+lastDay(y,m)}
  else if(r==='lm'){const d=new Date(y,m-2,1),yy=d.getFullYear(),mm=d.getMonth()+1;F.from=yy+'-'+p2(mm)+'-01';F.to=yy+'-'+p2(mm)+'-'+lastDay(yy,mm)}
  else if(r==='ty'){F.from=y+'-01-01';F.to=y+'-12-31'}else{F.from='';F.to=''}}
 function findForm(){const f=$('#findF');for(const k of ['q','from','to','type','min','max'])f[k].value=F[k];
- const cs=cats(F.type||undefined);if(F.cat&&!cs.some(c=>c.id===F.cat))F.cat='';
+ const cs=F.type==='tr'?[]:cats(F.type||undefined);if(F.cat&&!cs.some(c=>c.id===F.cat))F.cat='';
  f.cat.innerHTML='<option value="">All folders</option>'+cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${F.type?'':c.type==='inc'?' (income)':''}</option>`).join('');f.cat.value=F.cat;
- f.mode.innerHTML='<option value="">Any</option>'+MODES().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');f.mode.value=F.mode;
+ f.mode.innerHTML='<option value="">Any account</option>'+accOpts('');f.mode.value=F.mode;
  document.querySelectorAll('[data-rng]').forEach(b=>b.classList.toggle('on',b.dataset.rng===F.rng))}
 function rFind(){const q=F.q.trim().toLowerCase(),words=q?q.split(/\s+/):[];
  const res=S.tx.filter(t=>{const d=String(t.date);if(F.from&&d<F.from)return false;if(F.to&&d>F.to)return false;
-  if(F.type&&(t.type==='inc'?'inc':'exp')!==F.type)return false;if(F.cat&&t.cat!==F.cat)return false;if(F.mode&&t.mode!==F.mode)return false;
+  if(F.type&&(t.type||'exp')!==F.type)return false;if(F.cat&&t.cat!==F.cat)return false;if(F.mode&&accOf(t)!==F.mode&&t.to!==F.mode)return false;
   if(F.min!==''&&+t.amt<+F.min)return false;if(F.max!==''&&+t.amt>+F.max)return false;
-  if(words.length){const hay=[t.note,t.student,t.cls,catOf(t.cat).name,modeName(t.mode),t.sms,String(t.amt),fdate(t.date)].join(' ').toLowerCase();if(!words.every(w=>hay.includes(w)))return false}
+  if(words.length){const hay=[t.note,t.student,t.cls,isTr(t)?'transfer':catOf(t.cat).name,accName(accOf(t)),t.to?accName(t.to):'',t.sms,String(t.amt),fdate(t.date)].join(' ').toLowerCase();if(!words.every(w=>hay.includes(w)))return false}
   return true});
- const e=sum(res.filter(t=>t.type!=='inc')),i=sum(res.filter(t=>t.type==='inc')),cap=400;
+ const e=sum(res.filter(isExp)),i=sum(res.filter(isInc)),cap=400;
  $('#findSum').innerHTML=`<div class="fsum"><div>Found<b>${res.length}</b></div><div>Spent<b class="neg">${rs(e)}</b></div><div>Income<b class="pos">${rs(i)}</b></div></div>`;
  $('#findRes').innerHTML=res.length?dayList(res.sort(byDate).slice(0,cap))+(res.length>cap?`<p class="mut">Showing the latest ${cap}. Narrow the dates to see the rest.</p>`:''):'<p class="mut">No entries match. Try fewer words or clear the filters.</p>'}
 
@@ -425,8 +497,8 @@ function rSms(){
   const dup=p.amt&&S.tx.some(t=>+t.amt===+p.amt&&t.date===p.date&&t.type===p.type);
   return `<div class="sc"><div class="raw">${esc(p.raw)}</div>${p.warn||dup?`<div class="warn">${esc(p.warn||'This may already be added')}</div>`:''}
   <div class="two"><label>Amount (₹)<input type="number" step="any" inputmode="decimal" data-i="${i}" data-f="amt" value="${esc(p.amt||'')}"></label><label>Date<input type="date" data-i="${i}" data-f="date" value="${esc(p.date)}"></label></div>
-  <div class="two"><label>Type<select data-i="${i}" data-f="type"><option value="exp"${p.type==='exp'?' selected':''}>Expense</option><option value="inc"${p.type==='inc'?' selected':''}>Income</option></select></label><label>Folder<select data-i="${i}" data-f="cat">${cats(p.type).map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
-  <div class="two"><label>Paid by<select data-i="${i}" data-f="mode">${MODES().map(([k,n])=>`<option value="${k}"${k===p.mode?' selected':''}>${esc(n)}</option>`).join('')}</select></label><label>Note<input data-i="${i}" data-f="note" value="${esc(p.note)}"></label></div>
+  <div class="two"><label>Type<select data-i="${i}" data-f="type">${[['exp','Expense'],['inc','Income'],['tr','Transfer']].map(([v,l])=>`<option value="${v}"${p.type===v?' selected':''}>${l}</option>`).join('')}</select></label>${p.type==='tr'?`<label>To account<select data-i="${i}" data-f="to">${accOpts(p.to,p.acc)}</select></label>`:`<label>Folder<select data-i="${i}" data-f="cat">${cats(p.type).map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`}</div>
+  <div class="two"><label>${p.type==='inc'?'Received in':'From account'}<select data-i="${i}" data-f="acc">${accOpts(p.acc)}</select></label><label>Note<input data-i="${i}" data-f="note" value="${esc(p.note)}"></label></div>
   <div class="btns"><button class="go" data-sv="${i}">Save</button><button class="del" data-rm2="${i}">Skip</button></div></div>`}).join('')+(parsed.length>1?`<button class="go alt" id="saveAll" style="width:100%;margin-top:12px">Save all</button>`:''):'';
 }
 
@@ -435,9 +507,10 @@ function render(){
  $('#mLbl').textContent=yearHdr?ym.slice(0,4):MON[+ym.slice(5)-1].slice(0,3)+' '+ym.slice(0,4);
  $('#back').hidden=V.tab==='home'&&!V.cat;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.tab));
- ['home','add','sms','loan','rep','find','bin'].forEach(t=>$('#t-'+t).hidden=t!==V.tab);
+ ['home','add','sms','loan','rep','find','bin','acc'].forEach(t=>$('#t-'+t).hidden=t!==V.tab);
+ $('#loanAcc').innerHTML=accOpts($('#loanAcc').value||'cash');if(V.tab==='acc')rAcc();
  syncUI();if(V.tab==='bin')rBin();
- $('.mon').style.visibility=V.tab==='find'||V.tab==='loan'?'hidden':'';
+ $('.mon').style.visibility=['find','loan','acc','bin','sms','add'].includes(V.tab)?'hidden':'';
  if(V.tab==='find'){findForm();rFind()}
  const st=[...new Set(S.tx.filter(t=>t.student).map(t=>t.student))];$('#students').innerHTML=st.map(s=>`<option value="${esc(s)}">`).join('');
  rHome();rLoan();if(V.tab==='rep')rRep();
@@ -454,16 +527,20 @@ function pMer(s){let m=s.match(/VPA\s*:?\s*([\w.\-]+@[\w]+)/i);if(m)return m[1];
  for(const x of s.matchAll(/(?:\bat|\bto|\btowards|\bInfo:?|\btrf to)\s+([A-Za-z][A-Za-z0-9 &.'_\-]{2,40}?)(?=\s+(?:on|via|ref|upi|avl|avail|a\/c|txn|for|dated|is|from)\b|[.,;:]|\s\d|$)/gi)){const v=x[1].trim();if(!/^(your|a\/c|ac|account|you|the|xx)/i.test(v))return v}
  return ''}
 function guess(s,type){const l=' '+s.toLowerCase().replace(/[^a-z0-9@]+/g,' ')+' ';for(const c of cats(type)){if((c.kw||[]).some(k=>l.includes(' '+k)))return c.id;if(c.id[0]==='c'&&l.includes(' '+c.name.toLowerCase()))return c.id}return type==='inc'?'otherinc':'other'}
+function pAcc(s){const of=k=>accs().filter(a=>a.kind===k),hit=k=>of(k).find(a=>a.last4&&s.includes(a.last4));
+ if(/credit card|\bcard\b/i.test(s)&&!/debit card/i.test(s)){const c=hit('card')||of('card')[0];if(c)return c.id}
+ const b=hit('bank')||hit('wallet')||hit('card');if(b)return b.id;return (of('bank')[0]||of('cash')[0]||{id:'cash'}).id}
 function pMode(s){if(/atm|withdrawn/i.test(s))return 'cash';if(/credit card|card/i.test(s)){const i=S.cards.findIndex(c=>c.last4&&s.includes(c.last4));return 'card'+(i>=0?i+1:1)}if(/upi|vpa/i.test(s))return 'upi';return 'bank'}
 function parseOne(raw){const s=raw.replace(/\s+/g,' ').trim();if(!s)return null;
  const m=s.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i)||s.match(/(?:debited|credited|paid|spent|sent|received)\D{0,20}?([\d,]+(?:\.\d{1,2})?)/i);
  const amt=m?parseFloat(m[1].replace(/,/g,'')):0;
  const deb=/debited|spent|paid|sent|withdrawn|purchase|\bdr\b|deducted/i.test(s),cr=/credited|received|deposited|refund|cashback|\bcr\b/i.test(s);
  const type=cr&&!deb?'inc':'exp',otp=/\botp\b/i.test(s)&&!deb&&!cr;
- return {id:nid(),type,amt,cat:guess(s,type),date:pDate(s),mode:pMode(s),note:pMer(s),raw:s.slice(0,200),src:'sms',warn:otp?'This looks like an OTP message, not a payment':!amt?'Amount not found — please type it':''}}
+ const atm=/\batm\b|cash withdraw/i.test(s)&&!cr;
+ return {id:nid(),type:atm?'tr':type,amt,cat:atm?'':guess(s,type),date:pDate(s),acc:pAcc(s),to:atm?'cash':undefined,note:pMer(s),raw:s.slice(0,200),src:'sms',warn:otp?'This looks like an OTP message, not a payment':!amt?'Amount not found — please type it':''}}
 function readSms(text){parsed=text.split(/\n\s*\n/).map(parseOne).filter(Boolean);go({tab:'sms',cat:null});rSms();if(!parsed.length)toast('Paste an SMS first')}
 function saveParsed(i){const p=parsed[i];if(!(+p.amt>0)){toast('Type the amount first');return false}
- const {warn,raw,...o}=p;o.amt=+o.amt;o.ts=Date.now();o.sms=raw;put('tx',o);parsed.splice(i,1);rSms();return true}
+ const {warn,raw,...o}=p;o.amt=+o.amt;o.ts=Date.now();o.sms=raw;if(o.type==='tr')o.cat='';else delete o.to;if(o.to===undefined)delete o.to;put('tx',o);parsed.splice(i,1);rSms();return true}
 
 // ---------- sheets / toast ----------
 function sheet(h){$('#shBody').innerHTML=h;$('#sheet').hidden=false;if(!V.sh){V={...V,sh:1};history.pushState(V,'')}}
@@ -475,31 +552,31 @@ function cardSet(){sheet(`<h2>Your cards</h2><p class="mut">Give each card a nam
 let tt;function toast(m,undo){$('#tMsg').textContent=m;$('#tUndo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,undo?6000:2500)}
 
 // ---------- backup ----------
-function backup(){const data=JSON.stringify({app:'my-hisab',v:2,saved:new Date().toISOString(),tx:S.tx,loan:S.loan,cat:S.cat,cards:S.cards},null,1);
+function backup(){const data=JSON.stringify({app:'my-hisab',v:2,saved:new Date().toISOString(),tx:S.tx,loan:S.loan,cat:S.cat,acc:S.acc,cards:S.cards},null,1);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='my-hisab-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
  S.lastBackup=today();save();render();toast('Backup saved in Downloads')}
 let pendingRestore=null;
 function restore(file){const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result);if(j.app!=='my-hisab')throw 0}catch(e){toast('This is not a My Hisab backup file');return}
  const has=(k,id)=>S[k].some(x=>x.id===id)||S.bin.some(b=>b.k===k&&b.o.id===id);
- const nw={};let total=0;for(const k of ['tx','loan','cat']){nw[k]=(j[k]||[]).filter(o=>o&&o.id&&!has(k,o.id));total+=nw[k].length}
+ const nw={};let total=0;for(const k of ['tx','loan','cat','acc']){nw[k]=(j[k]||[]).filter(o=>o&&o.id&&!has(k,o.id));total+=nw[k].length}
  const ds=(j.tx||[]).map(t=>t.date).filter(Boolean).sort();pendingRestore={nw,cards:j.cards};
  sheet(`<h2>Restore backup</h2><p>Backup made on <b>${esc(j.saved?dayHead(j.saved.slice(0,10)):'unknown date')}</b></p>
  <p class="mut">It has ${(j.tx||[]).length} entries${ds.length?' from '+esc(dayHead(ds[0]))+' to '+esc(dayHead(ds[ds.length-1])):''}, ${(j.loan||[]).length} udhaar records and ${(j.cat||[]).length} custom folders.</p>
  <p><b>${total}</b> of these are not in the app yet and will be added. Nothing already in the app is changed or deleted.</p>
  <div class="f">${total?'<button class="go" id="doRestore">Add '+total+' items</button>':''}<button type="button" class="ghost" id="shX">${total?'Cancel':'Close'}</button></div>`)};r.readAsText(file)}
-function doRestore(){const p=pendingRestore;if(!p)return;let n=0;for(const k of ['tx','loan','cat'])p.nw[k].forEach(o=>{if(k==='tx'&&OLDM[o.mode])o.mode=OLDM[o.mode];put(k,o,1);n++});
+function doRestore(){const p=pendingRestore;if(!p)return;let n=0;for(const k of ['tx','loan','cat','acc'])p.nw[k].forEach(o=>{if(k==='tx'&&OLDM[o.mode])o.mode=OLDM[o.mode];put(k,o,1);n++});
  if(Array.isArray(p.cards)&&p.cards.length===3&&!S.cardsUpd){S.cards=p.cards;S.cardsUpd=Date.now();save();cloudMeta();resetAdd()}
  pendingRestore=null;close();render();toast(n+' items restored')}
 function cloudSheet(){sheet(`<h2>Cloud sync</h2>${!FB?'<p>Cloud sync is not set up yet.</p>':user?`<p>Signed in as <b>${esc(user.email||'')}</b></p><p class="mut">Every entry is saved on this phone and in your private cloud space. Only your Google account can read it.</p>${cloudErr?`<p class="warn">Last problem: ${esc(cloudErr)}</p>`:''}<button class="ghost" id="signOut" style="width:100%">Sign out</button>`:'<p>Sign in with Google so every entry is saved online automatically and you can open it on any phone.</p><button class="go" id="signIn" style="width:100%">Sign in with Google</button>'}<button type="button" class="ghost" id="shX" style="width:100%;margin-top:10px">Close</button>`)}
 function rBin(){const it=S.bin.slice().sort((a,b)=>(b.o.del||0)-(a.o.del||0));
  $('#binList').innerHTML=it.length?it.map(({k,o})=>{const ago=Math.floor((Date.now()-(o.del||0))/DAY),left=30-ago;
-  const name=k==='tx'?title(o)+' · '+rs(+o.amt)+' · '+fdate(o.date):k==='loan'?'Udhaar: '+o.who+' · '+rs(+o.amt):'Folder: '+o.name;
+  const name=k==='tx'?(isTr(o)?'Transfer':title(o))+' · '+rs(+o.amt)+' · '+fdate(o.date):k==='loan'?'Udhaar: '+o.who+' · '+rs(+o.amt):k==='acc'?'Account: '+o.name:'Folder: '+o.name;
   return `<div class="hl"><span>${esc(name)}<br><small class="mut">deleted ${ago?ago+' day'+(ago>1?'s':'')+' ago':'today'} · removed for good in ${left} day${left===1?'':'s'}</small></span><button class="ghost" data-unbin="${esc(k+'|'+o.id)}">Restore</button></div>`}).join(''):'<p class="mut">Nothing here. Deleted entries stay here for 30 days.</p>'}
 
 // ---------- events ----------
 document.addEventListener('click',e=>{const b=e.target.closest('button,tr.click');if(!b)return;
  if(b.dataset.ym){ym=b.dataset.ym;go({rm:'month'});return}
- if(b.dataset.tab){if(b.dataset.tab!==V.tab||V.cat)go({tab:b.dataset.tab,cat:null});return}
+ if(b.dataset.tab){if(b.dataset.tab!==V.tab||V.cat||V.acc)go({tab:b.dataset.tab,cat:null,acc:null});return}
  if(b.id==='back'){history.back();return}
  if(b.id==='mPrev'||b.id==='mNext'){const [y,m]=ym.split('-').map(Number),st=(V.tab==='rep'&&V.rm==='year'?12:1)*(b.id==='mNext'?1:-1);const d=new Date(y,m-1+st,1);ym=d.getFullYear()+'-'+p2(d.getMonth()+1);render();return}
  if(b.dataset.fv){V.fv=b.dataset.fv;history.replaceState(V,'');render();return}
@@ -512,6 +589,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr.click'
  if(b.id==='cardSet'){cardSet();return}
  if(b.dataset.col){shColor=b.dataset.col;document.querySelectorAll('.pal button').forEach(x=>x.classList.toggle('on',x===b));return}
  if(b.id==='delCat'){const id=V.cat,c=catOf(id);S.tx.filter(t=>t.cat===id).forEach(t=>put('tx',{...t,cat:c.type==='inc'?'otherinc':'other'},1));del('cat',id,1);history.back();toast('Folder deleted, entries moved to Others');return}
+ if(b.dataset.acc){go({acc:b.dataset.acc});return}
+ if(b.id==='newAcc'){accSheet();return}
+ if(b.dataset.eacc){accSheet(b.dataset.eacc);return}
+ if(b.id==='delAcc'){const id=$('#accF').dataset.id;if(usedAcc(id)){toast('This account has entries — move or delete them first');return}close();del('acc',id,1);history.back();toast('Account deleted');return}
+ if(b.dataset.pay){const a=accById(b.dataset.pay),ci=cardInfo(a),from=(accs().find(x=>x.kind==='bank')||{id:'cash'}).id;go({tab:'add',cat:null,acc:null});resetAdd({type:'tr',acc:from,to:a.id,date:today(),amt:ci.left||Math.max(0,Math.round(ci.out))||'',note:a.name+' bill'});return}
  if(b.id==='signIn'){signIn();return}
  if(b.id==='cloudInfo'){cloudSheet();return}
  if(b.id==='signOut'){if(fb)fb.au.signOut(fb.auth);close();toast('Signed out — data stays on this phone');return}
@@ -536,17 +618,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr.click'
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 $('#bkLoad').addEventListener('change',e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''});
 const upd=e=>{const t=e.target;
- if(t.dataset.i!==undefined&&parsed[+t.dataset.i]){const p=parsed[+t.dataset.i];p[t.dataset.f]=t.value;if(t.dataset.f==='type'&&e.type==='change'){p.cat=t.value==='inc'?'otherinc':'other';rSms()}return}
+ if(t.dataset.i!==undefined&&parsed[+t.dataset.i]){const p=parsed[+t.dataset.i];p[t.dataset.f]=t.value;if(t.dataset.f==='type'&&e.type==='change'){p.cat=t.value==='inc'?'otherinc':'other';if(t.value==='tr'&&!p.to)p.to='cash';rSms()}return}
  if(t.form&&t.form.id==='findF'&&t.name){F[t.name]=t.value;if(t.name==='from'||t.name==='to')F.rng='';if(t.name==='type'||t.name==='from'||t.name==='to')findForm();rFind();return}
  if(e.type!=='change'||!t.form)return;
  if(t.name==='type'&&(t.form.id==='addF'||t.form.id==='edF'))fillCats(t.form);
- if(t.name==='cat')t.form.querySelector('.tuit').hidden=t.value!=='tuition'};
+ if(t.name==='cat'&&t.form.querySelector('.tuit'))t.form.querySelector('.tuit').hidden=t.value!=='tuition';
+ if(t.name==='kind'&&t.form.id==='accF'){const c=t.value==='card';t.form.querySelector('.cardF').hidden=!c;t.form.querySelector('.balT').textContent=c?'Outstanding today (₹)':'Balance today (₹)'}};
 document.addEventListener('input',upd);document.addEventListener('change',upd);
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
- if(f.id==='addF'){const o=readTx(f);put('tx',o);ym=o.date.slice(0,7);f.amt.value='';f.note.value='';if(f.student){f.student.value='';f.cls.value=''}render();toast('Saved — '+rs(o.amt)+' in '+catOf(o.cat).name);f.amt.focus()}
+ if((f.id==='addF'||f.id==='edF')&&d.type==='tr'&&d.acc===d.to){toast('From and To accounts must be different');return}
+ if(f.id==='addF'){const o=readTx(f);put('tx',o);ym=o.date.slice(0,7);f.amt.value='';f.note.value='';if(f.student){f.student.value='';f.cls.value=''}render();toast('Saved — '+rs(o.amt)+(isTr(o)?' moved to '+accName(o.to):' in '+catOf(o.cat).name));f.amt.focus()}
  if(f.id==='edF'){const o=S.tx.find(x=>x.id===f.dataset.id);if(o)put('tx',readTx(f,o));close();toast('Updated')}
- if(f.id==='loanF'){put('loan',{id:nid(),who:d.who.trim(),kind:d.kind,amt:+d.amt,date:d.date,note:d.note.trim(),ts:Date.now()});openP=d.who.trim();rLoan();f.amt.value='';f.note.value='';f.who.value='';toast('Saved')}
+ if(f.id==='loanF'){put('loan',{id:nid(),who:d.who.trim(),kind:d.kind,amt:+d.amt,date:d.date,acc:d.acc||'cash',note:d.note.trim(),ts:Date.now()});openP=d.who.trim();rLoan();f.amt.value='';f.note.value='';f.who.value='';toast('Saved')}
  if(f.id==='catF'){const type=d.ctype;put('cat',{id:'c'+nid(),name:d.name.trim(),color:shColor,kw:[],type});V.fv=type;close();toast('Folder created')}
+ if(f.id==='accF'){const id=f.dataset.id||'a'+nid(),old=accById(id)||{},card=d.kind==='card',want=card?-(+d.bal||0):(+d.bal||0);
+  const cur=f.dataset.id?bal(id)-(+old.open||0):0;/* movement from entries */
+  const o={...old,id,name:d.name.trim(),kind:d.kind,last4:(d.last4||'').trim(),open:Math.round((want-cur)*100)/100,limit:card?+d.limit||0:0,billDay:card?+d.billDay||0:0,dueDay:card?+d.dueDay||0:0};
+  put('acc',o);close();toast('Account saved');return}
  if(f.id==='cardF'){S.cards=[0,1,2].map(i=>({name:(d['n'+i]||'').trim()||'Card '+(i+1),last4:(d['l'+i]||'').trim()}));S.cardsUpd=Date.now();save();cloudMeta();resetAdd();close();toast('Cards saved')}
 });
 $('#loanF').date.value=today();
