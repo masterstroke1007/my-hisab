@@ -59,6 +59,7 @@ textarea{min-height:130px;resize:vertical}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:block;padding:10px;min-height:44px}
 .seg input:checked+span,.seg button.on span{background:var(--red);color:#fff}
+.warn.soft{color:light-dark(#8a5a00,#f2c14e)}.sc.dim .raw{opacity:.6}
 .s3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .toL[hidden],.catL[hidden]{display:none!important}
 .cbill{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:4px 12px}
@@ -141,6 +142,7 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
    <p class="mut" id="bkInfo"></p>
    <div class="bk"><button class="go" id="bkSave">Download backup</button><label class="ghost">Restore backup<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
    <button class="ghost" data-tab="acc" style="width:100%;margin-top:10px">Accounts &amp; cards</button>
+   <button class="ghost" id="rulesBtn" style="width:100%;margin-top:10px">SMS rules</button>
    <button class="ghost" id="openBin" style="width:100%;margin-top:10px">Recently deleted</button>
    <button class="go alt" id="install" hidden style="width:100%;margin-top:10px">Install as app</button>
   </div>
@@ -248,8 +250,8 @@ const INCIDS=DEF.filter(c=>c.type==='inc').map(c=>c.id);
 
 // ---------- storage ----------
 const LK='hisab-v1';
-const S={tx:[],loan:[],cat:[],acc:[],bin:[],cards:[{name:'Card 1',last4:''},{name:'Card 2',last4:''},{name:'Card 3',last4:''}],cardsUpd:0,lastBackup:null};
-try{const j=JSON.parse(localStorage.getItem(LK)||'{}')||{};for(const k of ['tx','loan','cat','acc','bin'])if(Array.isArray(j[k]))S[k]=j[k];if(Array.isArray(j.cards)&&j.cards.length===3)S.cards=j.cards;S.cardsUpd=j.cardsUpd||0;S.lastBackup=j.lastBackup||null}catch(e){}
+const S={tx:[],loan:[],cat:[],acc:[],rule:[],bin:[],cards:[{name:'Card 1',last4:''},{name:'Card 2',last4:''},{name:'Card 3',last4:''}],cardsUpd:0,lastBackup:null};
+try{const j=JSON.parse(localStorage.getItem(LK)||'{}')||{};for(const k of ['tx','loan','cat','acc','rule','bin'])if(Array.isArray(j[k]))S[k]=j[k];if(Array.isArray(j.cards)&&j.cards.length===3)S.cards=j.cards;S.cardsUpd=j.cardsUpd||0;S.lastBackup=j.lastBackup||null}catch(e){}
 const OLDM={Cash:'cash',UPI:'upi',Bank:'bank',Card:'card1'};
 S.tx.forEach(t=>{if(OLDM[t.mode])t.mode=OLDM[t.mode];if(t.type==='inc'&&!INCIDS.includes(t.cat)&&!S.cat.some(c=>c.id===t.cat))t.cat='otherinc'});
 // default accounts (fixed ids so every phone makes the same ones; upd:1 so your own edits always win)
@@ -286,7 +288,7 @@ function applyRemote(k,r){if(!r||!r.id)return false;const id=r.id,li=S[k].findIn
  if(li>=0)S[k].splice(li,1);const bj=S.bin.findIndex(b=>b.k===k&&b.o.id===id);if(bj>=0)S.bin.splice(bj,1);
  if(r.del)S.bin.push({k,o:r});else S[k].push(r);return true}
 function listen(){const uid=user.uid,fs=fb.fs;
- for(const k of ['tx','loan','cat','acc']){let first=true;
+ for(const k of ['tx','loan','cat','acc','rule']){let first=true;
   unsubs.push(fs.onSnapshot(fs.collection(fb.db,'users',uid,k),{includeMetadataChanges:true},sn=>{let ch=false;
    sn.docChanges().forEach(c=>{const id=c.doc.id;
     if(c.type==='removed'){const n=S[k].length+S.bin.length;S[k]=S[k].filter(x=>x.id!==id);S.bin=S.bin.filter(b=>!(b.k===k&&b.o.id===id));if(n!==S[k].length+S.bin.length)ch=true}
@@ -493,13 +495,14 @@ function rFind(){const q=F.q.trim().toLowerCase(),words=q?q.split(/\s+/):[];
  $('#findRes').innerHTML=res.length?dayList(res.sort(byDate).slice(0,cap))+(res.length>cap?`<p class="mut">Showing the latest ${cap}. Narrow the dates to see the rest.</p>`:''):'<p class="mut">No entries match. Try fewer words or clear the filters.</p>'}
 
 function rSms(){
- $('#parsed').innerHTML=parsed.length?`<p style="margin:14px 0 0;font-weight:600">Found ${parsed.length} transaction${parsed.length>1?'s':''} — check and edit:</p>`+parsed.map((p,i)=>{
-  const dup=p.amt&&S.tx.some(t=>+t.amt===+p.amt&&t.date===p.date&&t.type===p.type);
-  return `<div class="sc"><div class="raw">${esc(p.raw)}</div>${p.warn||dup?`<div class="warn">${esc(p.warn||'This may already be added')}</div>`:''}
+ $('#parsed').innerHTML=parsed.length?`<p style="margin:14px 0 0;font-weight:600">Found ${parsed.length} message${parsed.length>1?'s':''} — check and edit:</p>`+parsed.map((p,i)=>{
+  const c=checks(p,i),bad=p.info||c.dup;
+  const msgs=[p.info&&`<div class="warn">${esc(p.info)}</div>`,c.dup&&`<div class="warn">✕ ${esc(c.dup)}</div>`,c.near&&`<div class="warn soft">${esc(c.near)}</div>`,p.warn&&`<div class="warn">${esc(p.warn)}</div>`,c.bal&&`<div class="warn soft">${esc(c.bal.text)}</div>`,p.why&&!bad?`<div class="mut" style="font-size:13px">Folder picked from ${esc(p.why)}</div>`:''].filter(Boolean).join('');
+  return `<div class="sc${bad?' dim':''}"><div class="raw">${esc(p.raw)}</div>${msgs}
   <div class="two"><label>Amount (₹)<input type="number" step="any" inputmode="decimal" data-i="${i}" data-f="amt" value="${esc(p.amt||'')}"></label><label>Date<input type="date" data-i="${i}" data-f="date" value="${esc(p.date)}"></label></div>
   <div class="two"><label>Type<select data-i="${i}" data-f="type">${[['exp','Expense'],['inc','Income'],['tr','Transfer']].map(([v,l])=>`<option value="${v}"${p.type===v?' selected':''}>${l}</option>`).join('')}</select></label>${p.type==='tr'?`<label>To account<select data-i="${i}" data-f="to">${accOpts(p.to,p.acc)}</select></label>`:`<label>Folder<select data-i="${i}" data-f="cat">${cats(p.type).map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`}</div>
   <div class="two"><label>${p.type==='inc'?'Received in':'From account'}<select data-i="${i}" data-f="acc">${accOpts(p.acc)}</select></label><label>Note<input data-i="${i}" data-f="note" value="${esc(p.note)}"></label></div>
-  <div class="btns"><button class="go" data-sv="${i}">Save</button><button class="del" data-rm2="${i}">Skip</button></div></div>`}).join('')+(parsed.length>1?`<button class="go alt" id="saveAll" style="width:100%;margin-top:12px">Save all</button>`:''):'';
+  <div class="btns"><button class="go" data-sv="${i}">${bad?'Save anyway':'Save'}</button><button class="del" data-rm2="${i}">Skip</button></div>${c.bal?`<button class="ghost" data-svfix="${i}" style="width:100%">Save &amp; set app balance to bank's ${esc(rs(p.avl))}</button>`:''}</div>`}).join('')+(parsed.length>1?`<button class="go alt" id="saveAll" style="width:100%;margin-top:12px">Save all (skips duplicates &amp; notices)</button>`:''):'';
 }
 
 function render(){
@@ -524,23 +527,60 @@ function pDate(s){let m=s.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/);if(m)return m[1]+'
  for(const x of s.matchAll(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/g)){const d=+x[1],mo=+x[2];if(d>=1&&d<=31&&mo>=1&&mo<=12)return yr(x[3])+'-'+p2(mo)+'-'+p2(d)}
  return today()}
 function pMer(s){let m=s.match(/VPA\s*:?\s*([\w.\-]+@[\w]+)/i);if(m)return m[1];
- for(const x of s.matchAll(/(?:\bat|\bto|\btowards|\bInfo:?|\btrf to)\s+([A-Za-z][A-Za-z0-9 &.'_\-]{2,40}?)(?=\s+(?:on|via|ref|upi|avl|avail|a\/c|txn|for|dated|is|from)\b|[.,;:]|\s\d|$)/gi)){const v=x[1].trim();if(!/^(your|a\/c|ac|account|you|the|xx)/i.test(v))return v}
+ for(const x of s.matchAll(/(?:\bat|\bto|\btowards|\bInfo:?|\btrf to|\bby(?:\s+(?:neft|imps|rtgs|upi))?|\bfrom)\s+([A-Za-z][A-Za-z0-9 &.'_\-]{2,40}?)(?=\s+(?:on|via|ref|upi|avl|avail|a\/c|txn|for|dated|is|from)\b|[.,;:]|\s\d|$)/gi)){const v=x[1].trim();if(!/^(your|a\/c|ac|account|you|the|xx)/i.test(v))return v}
  return ''}
-function guess(s,type){const l=' '+s.toLowerCase().replace(/[^a-z0-9@]+/g,' ')+' ';for(const c of cats(type)){if((c.kw||[]).some(k=>l.includes(' '+k)))return c.id;if(c.id[0]==='c'&&l.includes(' '+c.name.toLowerCase()))return c.id}return type==='inc'?'otherinc':'other'}
-function pAcc(s){const of=k=>accs().filter(a=>a.kind===k),hit=k=>of(k).find(a=>a.last4&&s.includes(a.last4));
- if(/credit card|\bcard\b/i.test(s)&&!/debit card/i.test(s)){const c=hit('card')||of('card')[0];if(c)return c.id}
- const b=hit('bank')||hit('wallet')||hit('card');if(b)return b.id;return (of('bank')[0]||of('cash')[0]||{id:'cash'}).id}
-function pMode(s){if(/atm|withdrawn/i.test(s))return 'cash';if(/credit card|card/i.test(s)){const i=S.cards.findIndex(c=>c.last4&&s.includes(c.last4));return 'card'+(i>=0?i+1:1)}if(/upi|vpa/i.test(s))return 'upi';return 'bank'}
+const lc=s=>' '+String(s).toLowerCase().replace(/[^a-z0-9@.]+/g,' ').trim()+' ';
+const mKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9@.]+/g,' ').replace(/\b\d+\b/g,'').trim();
+// folder: 1) your own rules  2) what the app learned from your edits  3) built-in word list
+const words=s=>' '+String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+function guess(s,type,mer){const l=words(s);
+ for(const r of S.rule)if(!r.learned&&r.kw&&(r.type||'exp')===type&&words(r.kw).trim()&&l.includes(words(r.kw).slice(0,-1)))return {cat:r.cat,why:'your rule "'+r.kw+'"'};
+ const k=mKey(mer);if(k){const r=S.rule.find(r=>r.learned&&r.key===k&&(r.type||'exp')===type);if(r&&cats(type).some(c=>c.id===r.cat))return {cat:r.cat,why:'learned'}}
+ for(const c of cats(type)){if((c.kw||[]).some(w=>l.includes(' '+w)))return {cat:c.id};if(c.id[0]==='c'&&l.includes(' '+c.name.toLowerCase()))return {cat:c.id}}
+ return {cat:type==='inc'?'otherinc':'other'}}
+function learn(t){const k=mKey(t.note);if(!k||isTr(t)||!t.cat)return;const id='L'+k.replace(/[^a-z0-9]/g,'').slice(0,40)+'_'+t.type;const r=S.rule.find(x=>x.id===id);
+ if(!r||r.cat!==t.cat)put('rule',{id,learned:true,key:k,type:t.type,cat:t.cat},1)}
+// last 4 digits written in the SMS (XX1234, ending 1234, a/c no. xx1234, card 1234 …)
+function last4s(s){const o=[];for(const m of s.matchAll(/(?:[x*]{2,}|ending(?:\s+with)?|ends\s+with|no\.?|a\/c|acct|card)\s*[x*]*\s*(\d{4})\b/gi))o.push(m[1]);return o}
+const firstOf=k=>accs().find(a=>a.kind===k);
+function byLast4(L,kinds){return accs().find(a=>kinds.includes(a.kind)&&a.last4&&L.includes(a.last4))}
+function pAcc(s,L){if(/credit card|\bcard\b/i.test(s)&&!/debit card/i.test(s)){const c=byLast4(L,['card'])||firstOf('card');if(c)return c.id}
+ const b=byLast4(L,['bank','wallet','card']);if(b)return b.id;return (firstOf('bank')||firstOf('cash')||{id:'cash'}).id}
+function pRef(s){const m=s.match(/(?:upi\s*ref(?:erence)?|ref(?:erence)?|rrn|utr|txn|transaction)\s*(?:no|number|id)?\.?\s*[:#-]?\s*([A-Z0-9]{6,22})\b/i);return m&&/\d{5}/.test(m[1])?m[1].toUpperCase():''}
+function pAvl(s){const m=s.match(/(?:avl|avbl|avail(?:able)?|clear|a\/c)\.?\s*(?:bal|balance|bal\.)\s*(?:is|:)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+(?:\.\d{1,2})?)/i);return m?parseFloat(m[1].replace(/,/g,'')):null}
 function parseOne(raw){const s=raw.replace(/\s+/g,' ').trim();if(!s)return null;
- const m=s.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i)||s.match(/(?:debited|credited|paid|spent|sent|received)\D{0,20}?([\d,]+(?:\.\d{1,2})?)/i);
- const amt=m?parseFloat(m[1].replace(/,/g,'')):0;
- const deb=/debited|spent|paid|sent|withdrawn|purchase|\bdr\b|deducted/i.test(s),cr=/credited|received|deposited|refund|cashback|\bcr\b/i.test(s);
- const type=cr&&!deb?'inc':'exp',otp=/\botp\b/i.test(s)&&!deb&&!cr;
+ const sNoBal=s.replace(/(?:avl|avbl|avail(?:able)?|clear)\.?\s*(?:bal|balance)[^.]*?(?:rs\.?|inr|₹)?\s*[\d,]+(?:\.\d{1,2})?/gi,' ');
+ const m=sNoBal.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i)||sNoBal.match(/(?:debited|credited|paid|spent|sent|received|withdrawn)\D{0,20}?([\d,]+(?:\.\d{1,2})?)/i);
+ const amt=m?parseFloat(m[1].replace(/,/g,'')):0,L=last4s(s);
+ const deb=/debited|spent|paid|sent|withdrawn|purchase|\bdr\b|deducted|transferred to/i.test(s),cr=/credited|received|deposited|refund|reversal|cashback|\bcr\b/i.test(s);
+ let type=cr&&!deb?'inc':'exp',acc=pAcc(s,L),to,info='',note=pMer(s);
+ const otp=/\botp\b|one time password|verification code/i.test(s);
+ const billNotice=/statement|total (amt|amount) due|min(imum)?\.? (amt|amount) due|bill (is )?generated|bill of|is due on/i.test(s)&&!/payment (of .{0,25})?(received|successful)|thank you for (your )?payment/i.test(s);
+ const cardPay=/(payment|pymt)[^.]{0,50}(received|credited|successful)[^.]{0,60}card|thank you for (your )?payment|card[^.]{0,40}(payment|pymt)[^.]{0,20}(received|credited)|towards (your )?[a-z ]{0,20}credit card|credit card (bill )?payment|\bcc (bill )?payment|card bill pay/i.test(s);
  const atm=/\batm\b|cash withdraw/i.test(s)&&!cr;
- return {id:nid(),type:atm?'tr':type,amt,cat:atm?'':guess(s,type),date:pDate(s),acc:pAcc(s),to:atm?'cash':undefined,note:pMer(s),raw:s.slice(0,200),src:'sms',warn:otp?'This looks like an OTP message, not a payment':!amt?'Amount not found — please type it':''}}
+ const banks=accs().filter(a=>(a.kind==='bank'||a.kind==='wallet')&&a.last4&&L.includes(a.last4));
+ const self=/\bself\b|own a\/?c|own account/i.test(s)||banks.length>1;
+ if(otp)info='This is an OTP / code message, not a payment';
+ else if(billNotice)info='This is a card bill notice, not a payment. Use "Pay card bill" in Accounts when you pay it.';
+ else if(cardPay&&amt){type='tr';to=(byLast4(L,['card'])||firstOf('card')||{id:''}).id;acc=(byLast4(L,['bank','wallet'])||firstOf('bank')||{id:'cash'}).id;note='Card bill payment'}
+ else if(atm){type='tr';acc=(byLast4(L,['bank'])||firstOf('bank')||{id:'cash'}).id;to='cash';note='ATM withdrawal'}
+ else if(self&&banks.length){type='tr';acc=banks[0].id;to=(banks[1]||accs().find(a=>a.kind==='bank'&&a.id!==banks[0].id)||{id:'cash'}).id;note='Self transfer'}
+ const g=type==='tr'?{cat:''}:guess(s,type,note);
+ return {id:nid(),type,amt,cat:g.cat,why:g.why||'',date:pDate(s),acc,to,note,ref:pRef(s),avl:pAvl(s),raw:s.slice(0,220),src:'sms',info,warn:!amt&&!info?'Amount not found — please type it':''}}
 function readSms(text){parsed=text.split(/\n\s*\n/).map(parseOne).filter(Boolean);go({tab:'sms',cat:null});rSms();if(!parsed.length)toast('Paste an SMS first')}
-function saveParsed(i){const p=parsed[i];if(!(+p.amt>0)){toast('Type the amount first');return false}
- const {warn,raw,...o}=p;o.amt=+o.amt;o.ts=Date.now();o.sms=raw;if(o.type==='tr')o.cat='';else delete o.to;if(o.to===undefined)delete o.to;put('tx',o);parsed.splice(i,1);rSms();return true}
+// checks shown on each SMS card
+function checks(p,i){const out={};
+ if(p.ref){const d=S.tx.find(t=>t.ref===p.ref)||parsed.slice(0,i).find(q=>q.ref===p.ref)&&{date:p.date,note:'(also in this paste)'};if(d)out.dup='Already added'+(d.date?' on '+fdate(d.date):'')+(d.note?' — '+d.note:'')+'. Same reference number '+p.ref+'.'}
+ if(!out.dup&&p.amt){const near=S.tx.find(t=>+t.amt===+p.amt&&(t.type||'exp')===p.type&&Math.abs(new Date(t.date)-new Date(p.date))<=DAY&&(!t.ref||!p.ref));if(near)out.near='Looks like an entry you already have: '+title(near)+' · '+rs(+near.amt)+' · '+fdate(near.date)+'. Check before saving.'}
+ const a=accById(p.acc);if(p.avl!=null&&a&&a.kind!=='card'&&+p.amt>0&&!out.dup){const eff=p.type==='inc'?+p.amt:-p.amt,app=bal(a.id)+eff,diff=Math.round((p.avl-app)*100)/100;
+  if(Math.abs(diff)>=1)out.bal={diff,text:'Bank says balance '+rs(p.avl)+', app will show '+rs(app)+' for '+a.name+' (difference '+rs(diff)+'). Some entries may be missing.'}}
+ return out}
+function saveParsed(i,fix){const p=parsed[i];if(!(+p.amt>0)){toast('Type the amount first');return false}
+ if(p.type==='tr'&&p.acc===p.to){toast('From and To accounts must be different');return false}
+ const c=checks(p,i);const {warn,raw,info,why,avl,...o}=p;o.amt=+o.amt;o.ts=Date.now();o.sms=raw;if(!o.ref)delete o.ref;if(o.type==='tr')o.cat='';else delete o.to;if(o.to===undefined)delete o.to;
+ put('tx',o,1);learn(o);
+ if(fix&&c.bal){const a=accById(o.acc);put('acc',{...a,open:Math.round(((+a.open||0)+c.bal.diff)*100)/100},1)}
+ parsed.splice(i,1);render();rSms();return true}
 
 // ---------- sheets / toast ----------
 function sheet(h){$('#shBody').innerHTML=h;$('#sheet').hidden=false;if(!V.sh){V={...V,sh:1};history.pushState(V,'')}}
@@ -548,29 +588,36 @@ const close=()=>{if(V.sh)history.back();else $('#sheet').hidden=true};
 function editTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;sheet(`<h2>Edit entry</h2><form class="f" id="edF" data-id="${esc(id)}">${txForm(t,1)}</form>`);fillCats($('#edF'))}
 function newCat(){shColor=COLS[S.cat.length%COLS.length];shType=V.fv;
  sheet(`<h2>New folder</h2><form class="f" id="catF"><div class="seg"><label><input type="radio" name="ctype" value="exp"${shType==='exp'?' checked':''}><span>Expense</span></label><label><input type="radio" name="ctype" value="inc"${shType==='inc'?' checked':''}><span>Income</span></label></div><label>Name<input name="name" required placeholder="e.g. Laundry, Rent received"></label><div class="pal">${COLS.map(c=>`<button type="button" data-col="${c}" style="background:${c}" class="${c===shColor?'on':''}" aria-label="Colour"></button>`).join('')}</div><button class="go">Create</button><button type="button" class="ghost" id="shX">Close</button></form>`)}
+function rulesSheet(re){const mine=S.rule.filter(r=>!r.learned),lr=S.rule.filter(r=>r.learned);
+ const h=`<h2>SMS rules</h2><p class="mut">When an SMS contains your word, it goes to that folder. Your rules come first, then what the app learned from your changes.</p>
+ <form class="f" id="ruleF"><div class="two"><label>If SMS contains<input name="kw" required placeholder="e.g. xerox, ravi, zerodha"></label><label>Type<select name="type" id="ruleType"><option value="exp">Expense</option><option value="inc">Income</option></select></label></div><label>Put in folder<select name="cat" id="ruleCat">${cats('exp').map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><button class="go">Add rule</button></form>
+ <h3>Your rules (${mine.length})</h3>${mine.map(r=>`<div class="hl"><span>"${esc(r.kw)}" → ${esc(catOf(r.cat).name)}</span><button class="x" data-delrule="${esc(r.id)}" aria-label="Delete">×</button></div>`).join('')||'<p class="mut">None yet.</p>'}
+ <h3>Learned from your changes (${lr.length})</h3>${lr.map(r=>`<div class="hl"><span>${esc(r.key)} → ${esc(catOf(r.cat).name)}</span><button class="x" data-delrule="${esc(r.id)}" aria-label="Delete">×</button></div>`).join('')||'<p class="mut">When you change the folder of an SMS entry, the app remembers it for that shop or person.</p>'}
+ <button type="button" class="ghost" id="shX" style="width:100%;margin-top:12px">Close</button>`;
+ if(re&&!$('#sheet').hidden){$('#shBody').innerHTML=h}else sheet(h)}
 function cardSet(){sheet(`<h2>Your cards</h2><p class="mut">Give each card a name (e.g. HDFC Credit). Last 4 digits help the app pick the right card from SMS.</p><form class="f" id="cardF">${S.cards.map((c,i)=>`<div class="two"><label>Card ${i+1} name<input name="n${i}" value="${esc(c.name)}"></label><label>Last 4 digits<input name="l${i}" value="${esc(c.last4)}" inputmode="numeric" maxlength="4" pattern="\\d{4}"></label></div>`).join('')}<button class="go">Save</button><button type="button" class="ghost" id="shX">Close</button></form>`)}
 let tt;function toast(m,undo){$('#tMsg').textContent=m;$('#tUndo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,undo?6000:2500)}
 
 // ---------- backup ----------
-function backup(){const data=JSON.stringify({app:'my-hisab',v:2,saved:new Date().toISOString(),tx:S.tx,loan:S.loan,cat:S.cat,acc:S.acc,cards:S.cards},null,1);
+function backup(){const data=JSON.stringify({app:'my-hisab',v:2,saved:new Date().toISOString(),tx:S.tx,loan:S.loan,cat:S.cat,acc:S.acc,rule:S.rule,cards:S.cards},null,1);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='my-hisab-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
  S.lastBackup=today();save();render();toast('Backup saved in Downloads')}
 let pendingRestore=null;
 function restore(file){const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result);if(j.app!=='my-hisab')throw 0}catch(e){toast('This is not a My Hisab backup file');return}
  const has=(k,id)=>S[k].some(x=>x.id===id)||S.bin.some(b=>b.k===k&&b.o.id===id);
- const nw={};let total=0;for(const k of ['tx','loan','cat','acc']){nw[k]=(j[k]||[]).filter(o=>o&&o.id&&!has(k,o.id));total+=nw[k].length}
+ const nw={};let total=0;for(const k of ['tx','loan','cat','acc','rule']){nw[k]=(j[k]||[]).filter(o=>o&&o.id&&!has(k,o.id));total+=nw[k].length}
  const ds=(j.tx||[]).map(t=>t.date).filter(Boolean).sort();pendingRestore={nw,cards:j.cards};
  sheet(`<h2>Restore backup</h2><p>Backup made on <b>${esc(j.saved?dayHead(j.saved.slice(0,10)):'unknown date')}</b></p>
  <p class="mut">It has ${(j.tx||[]).length} entries${ds.length?' from '+esc(dayHead(ds[0]))+' to '+esc(dayHead(ds[ds.length-1])):''}, ${(j.loan||[]).length} udhaar records and ${(j.cat||[]).length} custom folders.</p>
  <p><b>${total}</b> of these are not in the app yet and will be added. Nothing already in the app is changed or deleted.</p>
  <div class="f">${total?'<button class="go" id="doRestore">Add '+total+' items</button>':''}<button type="button" class="ghost" id="shX">${total?'Cancel':'Close'}</button></div>`)};r.readAsText(file)}
-function doRestore(){const p=pendingRestore;if(!p)return;let n=0;for(const k of ['tx','loan','cat','acc'])p.nw[k].forEach(o=>{if(k==='tx'&&OLDM[o.mode])o.mode=OLDM[o.mode];put(k,o,1);n++});
+function doRestore(){const p=pendingRestore;if(!p)return;let n=0;for(const k of ['tx','loan','cat','acc','rule'])p.nw[k].forEach(o=>{if(k==='tx'&&OLDM[o.mode])o.mode=OLDM[o.mode];put(k,o,1);n++});
  if(Array.isArray(p.cards)&&p.cards.length===3&&!S.cardsUpd){S.cards=p.cards;S.cardsUpd=Date.now();save();cloudMeta();resetAdd()}
  pendingRestore=null;close();render();toast(n+' items restored')}
 function cloudSheet(){sheet(`<h2>Cloud sync</h2>${!FB?'<p>Cloud sync is not set up yet.</p>':user?`<p>Signed in as <b>${esc(user.email||'')}</b></p><p class="mut">Every entry is saved on this phone and in your private cloud space. Only your Google account can read it.</p>${cloudErr?`<p class="warn">Last problem: ${esc(cloudErr)}</p>`:''}<button class="ghost" id="signOut" style="width:100%">Sign out</button>`:'<p>Sign in with Google so every entry is saved online automatically and you can open it on any phone.</p><button class="go" id="signIn" style="width:100%">Sign in with Google</button>'}<button type="button" class="ghost" id="shX" style="width:100%;margin-top:10px">Close</button>`)}
 function rBin(){const it=S.bin.slice().sort((a,b)=>(b.o.del||0)-(a.o.del||0));
  $('#binList').innerHTML=it.length?it.map(({k,o})=>{const ago=Math.floor((Date.now()-(o.del||0))/DAY),left=30-ago;
-  const name=k==='tx'?(isTr(o)?'Transfer':title(o))+' · '+rs(+o.amt)+' · '+fdate(o.date):k==='loan'?'Udhaar: '+o.who+' · '+rs(+o.amt):k==='acc'?'Account: '+o.name:'Folder: '+o.name;
+  const name=k==='tx'?(isTr(o)?'Transfer':title(o))+' · '+rs(+o.amt)+' · '+fdate(o.date):k==='loan'?'Udhaar: '+o.who+' · '+rs(+o.amt):k==='acc'?'Account: '+o.name:k==='rule'?'SMS rule: '+(o.kw||o.key):'Folder: '+o.name;
   return `<div class="hl"><span>${esc(name)}<br><small class="mut">deleted ${ago?ago+' day'+(ago>1?'s':'')+' ago':'today'} · removed for good in ${left} day${left===1?'':'s'}</small></span><button class="ghost" data-unbin="${esc(k+'|'+o.id)}">Restore</button></div>`}).join(''):'<p class="mut">Nothing here. Deleted entries stay here for 30 days.</p>'}
 
 // ---------- events ----------
@@ -609,7 +656,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr.click'
  if(b.id==='smsGo'){const v=$('#smsIn').value;readSms(v);if(parsed.length)$('#smsIn').value='';return}
  if(b.dataset.sv!==undefined){if(saveParsed(+b.dataset.sv))toast('Saved');return}
  if(b.dataset.rm2!==undefined){parsed.splice(+b.dataset.rm2,1);rSms();return}
- if(b.id==='saveAll'){let n=0;for(let i=parsed.length-1;i>=0;i--)if(+parsed[i].amt>0&&saveParsed(i))n++;toast(n+' saved'+(parsed.length?' — type amounts for the rest':''));return}
+ if(b.dataset.svfix!==undefined){if(saveParsed(+b.dataset.svfix,1))toast('Saved and balance matched');return}
+ if(b.id==='saveAll'){let n=0;for(let i=parsed.length-1;i>=0;i--){const p=parsed[i];if(+p.amt>0&&!p.info&&!checks(p,i).dup&&saveParsed(i))n++}toast(n+' saved'+(parsed.length?' — '+parsed.length+' left for you to check':''));return}
+ if(b.id==='rulesBtn'){rulesSheet();return}
+ if(b.dataset.delrule){del('rule',b.dataset.delrule,1);rulesSheet(1);return}
  if(b.id==='bkSave'||b.id==='bkSave2'){backup();return}
  if(b.id==='install'){if(deferred){deferred.prompt();deferred=null;b.hidden=true}return}
  if(b.id==='copySum'||b.id==='copyRep'){const keep=V.rm;if(b.id==='copySum')V.rm='month';const txt=repText();V.rm=keep;
@@ -618,19 +668,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr.click'
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 $('#bkLoad').addEventListener('change',e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''});
 const upd=e=>{const t=e.target;
- if(t.dataset.i!==undefined&&parsed[+t.dataset.i]){const p=parsed[+t.dataset.i];p[t.dataset.f]=t.value;if(t.dataset.f==='type'&&e.type==='change'){p.cat=t.value==='inc'?'otherinc':'other';if(t.value==='tr'&&!p.to)p.to='cash';rSms()}return}
+ if(t.dataset.i!==undefined&&parsed[+t.dataset.i]){const p=parsed[+t.dataset.i];p[t.dataset.f]=t.value;if(t.dataset.f==='type'&&e.type==='change'){p.cat=t.value==='inc'?'otherinc':'other';if(t.value==='tr'&&!p.to)p.to='cash';p.why='';rSms()}
+ else if(e.type==='change'&&['acc','amt','date','to'].includes(t.dataset.f))rSms();
+ else if(t.dataset.f==='cat')p.why='';return}
  if(t.form&&t.form.id==='findF'&&t.name){F[t.name]=t.value;if(t.name==='from'||t.name==='to')F.rng='';if(t.name==='type'||t.name==='from'||t.name==='to')findForm();rFind();return}
  if(e.type!=='change'||!t.form)return;
  if(t.name==='type'&&(t.form.id==='addF'||t.form.id==='edF'))fillCats(t.form);
  if(t.name==='cat'&&t.form.querySelector('.tuit'))t.form.querySelector('.tuit').hidden=t.value!=='tuition';
+ if(t.id==='ruleType'){$('#ruleCat').innerHTML=cats(t.value).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
  if(t.name==='kind'&&t.form.id==='accF'){const c=t.value==='card';t.form.querySelector('.cardF').hidden=!c;t.form.querySelector('.balT').textContent=c?'Outstanding today (₹)':'Balance today (₹)'}};
 document.addEventListener('input',upd);document.addEventListener('change',upd);
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
  if((f.id==='addF'||f.id==='edF')&&d.type==='tr'&&d.acc===d.to){toast('From and To accounts must be different');return}
  if(f.id==='addF'){const o=readTx(f);put('tx',o);ym=o.date.slice(0,7);f.amt.value='';f.note.value='';if(f.student){f.student.value='';f.cls.value=''}render();toast('Saved — '+rs(o.amt)+(isTr(o)?' moved to '+accName(o.to):' in '+catOf(o.cat).name));f.amt.focus()}
- if(f.id==='edF'){const o=S.tx.find(x=>x.id===f.dataset.id);if(o)put('tx',readTx(f,o));close();toast('Updated')}
+ if(f.id==='edF'){const o=S.tx.find(x=>x.id===f.dataset.id);if(o){const n=readTx(f,o);put('tx',n);if(o.src==='sms'&&n.cat!==o.cat)learn(n)}close();toast('Updated')}
  if(f.id==='loanF'){put('loan',{id:nid(),who:d.who.trim(),kind:d.kind,amt:+d.amt,date:d.date,acc:d.acc||'cash',note:d.note.trim(),ts:Date.now()});openP=d.who.trim();rLoan();f.amt.value='';f.note.value='';f.who.value='';toast('Saved')}
  if(f.id==='catF'){const type=d.ctype;put('cat',{id:'c'+nid(),name:d.name.trim(),color:shColor,kw:[],type});V.fv=type;close();toast('Folder created')}
+ if(f.id==='ruleF'){put('rule',{id:'R'+nid(),kw:d.kw.trim().toLowerCase(),type:d.type,cat:d.cat},1);rulesSheet(1);toast('Rule added');return}
  if(f.id==='accF'){const id=f.dataset.id||'a'+nid(),old=accById(id)||{},card=d.kind==='card',want=card?-(+d.bal||0):(+d.bal||0);
   const cur=f.dataset.id?bal(id)-(+old.open||0):0;/* movement from entries */
   const o={...old,id,name:d.name.trim(),kind:d.kind,last4:(d.last4||'').trim(),open:Math.round((want-cur)*100)/100,limit:card?+d.limit||0:0,billDay:card?+d.billDay||0:0,dueDay:card?+d.dueDay||0:0};

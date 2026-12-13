@@ -1,5 +1,5 @@
 // My Hisab - offline support. Change VERSION whenever you upload a new index.html.
-const VERSION = 'hisab-v5';
+const VERSION = 'hisab-v6';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
