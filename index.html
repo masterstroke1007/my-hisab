@@ -263,13 +263,14 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
   <button class="srow" data-tab="goals">Goals<small>Savings targets and progress</small></button>
   <button class="srow" data-tab="inv">Investments<small>SIP, shares, FD, RD, PPF, gold, LIC — money put in, value and profit</small></button>
   <button class="srow" data-tab="com">Committee (कमेटी)<small>Monthly instalments, what should have gone, lifting and profit / loss</small></button>
+  <button class="srow" data-tab="dck">Daily check<small>Match today's cash, bank and wallet balances in the evening</small></button>
   <button class="srow" data-tab="mend">Month-end check<small>Match cash, bank and card balances with the app</small></button>
   <button class="srow" data-tab="close">Monthly closing<small>Check accounts and lock a finished month</small></button>
   <button class="srow" id="rulesBtn">SMS rules<small>Which SMS goes to which folder</small></button></div>
  <div class="card"><h2>Security &amp; account</h2>
   <button class="srow" id="lockBtn">App lock<small>6-digit PIN and fingerprint</small></button>
   <button class="srow" id="cloudInfo2">Cloud sync &amp; Google account<small>Sign in, sign out</small></button>
-  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.22</small></button>
+  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.22.2</small></button>
   <button class="srow danger" id="delAccBtn">Delete account &amp; cloud data<small>Removes everything from the cloud</small></button></div>
  <button class="go alt" id="install" hidden style="width:100%;margin-top:14px">Install as app</button>
 </section>
@@ -347,6 +348,7 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
 <section id="t-mend" hidden><div id="mendBody"></div></section>
 <section id="t-inv" hidden><div id="invBody"></div></section>
 <section id="t-com" hidden><div id="comBody"></div></section>
+<section id="t-dck" hidden><div id="dckBody"></div></section>
 <section id="t-conf" hidden><div id="confBody"></div></section>
 <section id="t-close" hidden><div id="closeBody"></div></section>
 <section id="t-recur" hidden><div id="recBody"></div></section>
@@ -751,7 +753,7 @@ function rAlerts(){const el=$('#alerts');if(!el)return;const a=[];
  if(S.tx.length>=5&&(days===null||days>=lim))a.push({c:'warn',t:(days===null?'No backup file yet.':'Last backup file: '+days+' days ago.')+(user?' Cloud sync is on, but an extra copy is safer.':' Keep an extra copy.'),b:'<button class="sbtn" id="bkSave2">Download backup</button>'});
  if((S.conf||[]).length)a.push({c:'warn',t:(S.conf.length)+' record'+(S.conf.length>1?'s were':' was')+' changed on two phones at the same time. The newer change was kept — please check.',b:'<button class="sbtn" data-tab="conf">Review</button>'});
  {const t=today(),dd=+t.slice(8),mk=dd>=26?t.slice(0,7):dd<=7?mkey(t.slice(0,7),-1):'';if(mk&&S.tx.length>=10&&!S.acc.some(x=>(x.mme||{})[mk])&&!isClosed(mk))a.push({c:'warn',t:'Month-end check for '+monName(mk)+': match your cash, bank and card balances with the app.',b:`<button class="sbtn" data-mend="${mk}">Check now</button>`})}
- invAlerts(a);comAlerts(a);
+ dckAlerts(a);invAlerts(a);comAlerts(a);
  if(!lockMeta&&S.tx.length>=20)a.push({c:'warn',t:'Anyone who opens your phone can see your money. Turn on App lock.',b:'<button class="sbtn" id="lockBtn">Turn on</button>'});
  el.innerHTML=a.map(x=>`<div class="alert ${x.c}"><span>${esc(x.t)}</span>${x.b}</div>`).join('');
  const sl=document.querySelector('.setlink');if(sl)sl.classList.toggle('warnd',a.length>0)}
@@ -1031,9 +1033,9 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.tab));
  if(V.tab==='cal')rCal();if(V.tab==='stmt')rStmt();if(V.tab==='add'){if(addRid)rAddBanner();else rRep2()}
  {const li=lastImport(),ub=$('#undoImportS');if(ub){ub.hidden=!li;if(li)$('#undoInfo').textContent=(li.items.length+li.binIds.length)+' items imported on '+fdate(new Date(li.at).toISOString().slice(0,10))+' — moves them to Recently deleted'}}
- if(V.tab==='recur')rRecur();if(V.tab==='goals')rGoals();if(V.tab==='close')rClose();if(V.tab==='conf')rConf();if(V.tab==='mrep')rMrep();if(V.tab==='mend')rMend();if(V.tab==='inv')rInv();if(V.tab==='com')rCom();rInvCard();rComCard();
+ if(V.tab==='recur')rRecur();if(V.tab==='goals')rGoals();if(V.tab==='close')rClose();if(V.tab==='conf')rConf();if(V.tab==='mrep')rMrep();if(V.tab==='mend')rMend();if(V.tab==='inv')rInv();if(V.tab==='com')rCom();if(V.tab==='dck')rDck();rInvCard();rComCard();
  {const vl=$('#vLang');if(vl&&!vl.dataset.ok){try{vl.value=localStorage.getItem('hisab-vlang')||'hi-IN'}catch(e){}vl.dataset.ok=1}}
- ['home','add','sms','loan','rep','find','bin','acc','set','cal','stmt','recur','goals','close','conf','mrep','mend','inv','com'].forEach(t=>$('#t-'+t).hidden=t!==V.tab);
+ ['home','add','sms','loan','rep','find','bin','acc','set','cal','stmt','recur','goals','close','conf','mrep','mend','inv','com','dck'].forEach(t=>$('#t-'+t).hidden=t!==V.tab);
  $('#loanAcc').innerHTML=accOpts($('#loanAcc').value||'cash');if(V.tab==='acc')rAcc();
  syncUI();if(V.tab==='bin')rBin();
  $('.mon').style.visibility=['find','loan','acc','bin','sms','add','set','recur','goals'].includes(V.tab)?'hidden':'';if(V.tab==='stmt'&&!V.sp)V.sp=V.rm||'month';
@@ -1230,6 +1232,7 @@ function wipeLocal(){[LK,EK,MK,'hisab-fails','hisab-lastacc'].forEach(k=>{try{lo
 
 // ---------- what's new: every update so far ----------
 const NEWS=[
+ ['2026.12.22.2','Daily check: every evening match cash, bank and wallet balances with the app. It shows the morning balance, today\'s money in and out and what you should have now; if it does not match, add the missing entry with the amount already filled, or put it under small spends. Reminder on Home after 8 PM, Daily check icon on Home, last 7 days at a glance.'],
  ['2026.12.22','Simpler Home and Reports: big icons instead of a long page. Home keeps the month summary and the last 3 entries, then icons for Add, Speak, Bank SMS, Folders, Day by day, Calendar, Search, Accounts, Udhaar, Bills & EMI, Budget, Goals, Investments, Committee, Month-end check, Reports and Settings, with a small number on icons that need you. Reports shows the month summary and an icon for each part, which opens when you tap it.'],
  ['2026.12.21.2','Investments: SIP / mutual funds, shares, FD, RD, PPF, gold and LIC — money put in, value today, profit or loss, SIP reminders with one-tap Record, maturity reminders. Committee (कमेटी): fixed or बोली committees paid in cash, what has gone and what should have gone each month, pending months, lifting (उठाई) and a profit / loss calculator. Both show on Home, in Settings and in the monthly report; money put in is a transfer, never an expense.'],
  ['2026.12.21','Detailed monthly report with graphs to save as PDF: where the money went (pie chart), spending day by day, week by week, last 6 months, budget, paid from cash / bank / card, biggest and most frequent expenses, month-end balances, udhaar, regular payments and every entry folder by folder. Month-end check: match cash, bank and card balances with the app on one screen, see the difference, find the mistake or add an adjustment, with a reminder at month end. Speak an entry in Hindi or English (several at once, e.g. "दूध 60 और सब्ज़ी 120").'],
@@ -1340,7 +1343,7 @@ function saveNew(o){if(addRid){o.rid=addRid.rid;o.rdue=addRid.rdue;addRid=null}c
 
 // ---------- backup ----------
 // ---------- backup format v4: metadata + all data (incl. recently deleted) + SHA-256 checksum ----------
-const APP_VER='2026.12.22',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
+const APP_VER='2026.12.22.2',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
 const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const devName=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Other')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser')};
 async function buildBackup(){const att=[];for(const t of [...S.tx,...S.bin.filter(b=>b.k==='tx').map(b=>b.o)])if(t.att){const d=await attGetLocal(t.id);if(d)att.push({id:t.id,d})}
@@ -1884,7 +1887,7 @@ const HVIEW={fold:['hFold'],days:['dayCard'],due:['dueCard'],bud:['budCard']};
 const icBtn=([e,l,a,n])=>`<button class="icb" ${a}><span class="ice" aria-hidden="true">${e}</span><span class="icl">${esc(l)}</span>${n?`<i class="icn">${esc(String(n))}</i>`:''}</button>`;
 function homeIconsHtml(){const recDue=S.rec.filter(r=>!r.off).reduce((n,r)=>n+dueList(r).length,0),sip=invAccs().reduce((n,a)=>n+sipOpen(a).length,0),com=comOpen().reduce((n,a)=>n+comInfo(a).open.length,0);
  const t=today(),dd=+t.slice(8),mk=dd<=7?mkey(t.slice(0,7),-1):t.slice(0,7),mendDue=(dd>=26||dd<=7)&&S.tx.length>=10&&!S.acc.some(x=>(x.mme||{})[mk])&&!isClosed(mk);
- const I=[['➕','Add','data-tab="add"'],['🎤','Speak','data-voice="1"'],['💬','Bank SMS','data-tab="sms"'],['📁','Folders','data-hv="fold"'],['📅','Day by day','data-hv="days"'],['🗓️','Calendar','data-tab="cal"'],['🔍','Search','data-tab="find"'],['🏦','Accounts','data-tab="acc"'],['🤝','Udhaar','data-tab="loan"'],['⏰','Bills & EMI','data-hv="due"',recDue],['🎯','Budget','data-hv="bud"'],['🏁','Goals','data-tab="goals"'],['📈','Investments','data-tab="inv"',sip],['👥','Committee','data-tab="com"',com],['⚖️','Month-end check',`data-mend="${mk}"`,mendDue?'!':0],['📊','Reports','data-tab="rep"'],['⚙️','Settings','data-tab="set"']];
+ const I=[['➕','Add','data-tab="add"'],['🎤','Speak','data-voice="1"'],['✅','Daily check','data-tab="dck"',new Date().getHours()>=20&&S.tx.length>=5&&!dckDone(today())?'!':0],['💬','Bank SMS','data-tab="sms"'],['📁','Folders','data-hv="fold"'],['📅','Day by day','data-hv="days"'],['🗓️','Calendar','data-tab="cal"'],['🔍','Search','data-tab="find"'],['🏦','Accounts','data-tab="acc"'],['🤝','Udhaar','data-tab="loan"'],['⏰','Bills & EMI','data-hv="due"',recDue],['🎯','Budget','data-hv="bud"'],['🏁','Goals','data-tab="goals"'],['📈','Investments','data-tab="inv"',sip],['👥','Committee','data-tab="com"',com],['⚖️','Month-end check',`data-mend="${mk}"`,mendDue?'!':0],['📊','Reports','data-tab="rep"'],['⚙️','Settings','data-tab="set"']];
  return `<div class="icg">${I.map(icBtn).join('')}</div>`}
 function applyHome(){if(!$('#t-home'))return;const hv=V.cat?'':(V.hv||''),main=!hv&&!V.cat;
  ['openFind','dueCard','budCard','goalCard','invCard','comCard','hFold','dayCard'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=!(HVIEW[hv]||[]).includes(id)});
@@ -1906,6 +1909,39 @@ function repIcons(){const box=$('#rep');if(!box)return;const cards=[...box.child
  const extra=V.rm==='year'?[['🧾','Financial statement','data-tab="stmt"']]:[['📊','Full monthly report','data-tab="mrep"'],['🧾','Financial statement','data-tab="stmt"'],['⚖️','Month-end check',`data-mend="${esc(ym)}"`],['🔒',isClosed(ym)?'Month closed':'Close this month','data-tab="close"']];
  const items=[...extra,...secs.map(x=>[ico(x.t),x.t.replace(/\s+—.*$/,'').replace(/\s*\(.*\)\s*/,'').trim(),`data-rsec="${esc(x.s)}"`])];
  first.insertAdjacentHTML('afterend',`<div id="repIc" class="icg">${items.map(icBtn).join('')}</div>`)}
+// ---------- daily check: match cash, bank and wallet balances every evening ----------
+let DCD='';const DCV={};
+const dckDate=()=>DCD&&DCD<=today()?DCD:today();
+const dckAccs=()=>mendAccs().filter(a=>a.kind!=='card');
+const dckDone=d=>dckAccs().some(a=>(a.dck||{})[d]);
+const dayBefore=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-1);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())};
+function dckVal(a,d){const t=(DCV[d]||{})[a.id];if(t!==undefined)return t;const s=(a.dck||{})[d];return s?String(s.v):''}
+function dckMoves(a,d){let i=0,o=0;S.tx.forEach(t=>{if(String(t.date)!==d)return;const v=pz(t.amt);if(isTr(t)){if(t.acc===a.id)o+=v;if(t.to===a.id)i+=v}else if(accOf(t)===a.id){if(isInc(t))i+=v;else if(v<0)i-=v;else o+=v}});
+ S.loan.forEach(l=>{if(String(l.date)===d&&(l.acc||'cash')===a.id){if(LSIGN[l.kind]>0)i+=pz(l.amt);else o+=pz(l.amt)}});return {i:i/100,o:o/100}}
+function dckDiffHtml(a,d){const v=dckVal(a,d);if(v===''||isNaN(+v))return `<span class="mut">${esc(a.kind==='cash'?'Count the cash in your wallet and at home':'Look at the balance in the '+(a.kind==='wallet'?'wallet':'bank')+' app')}.</span>`;
+ const app=bal(a.id,d),diff=(pz(+v)-pz(app))/100;if(Math.abs(diff)<0.01)return '<span class="pos"><b>✓ Matches</b></span>';
+ const less=diff<0;return `<div class="warn${Math.abs(diff)<100?' soft':''}"><b>${less?'Less':'More'} by ${rs(Math.abs(diff))}</b> · ${less?'An expense today may not be entered.':'An income may not be entered, or an expense was entered twice.'}</div>
+ <div class="two"><button type="button" class="go mini" data-dcadd="${esc(a.id)}|${esc(d)}|${diff}">${less?'Add missing expense':'Add missing income'}</button><button type="button" class="ghost mini" data-dcfix="${esc(a.id)}|${esc(d)}|${diff}">${less?'Small spends, not remembered':'Adjust balance'}</button></div>`}
+function dckRow(a,d){const m=dckMoves(a,d),st=bal(a.id,dayBefore(d)),app=bal(a.id,d),v=dckVal(a,d);
+ return `<div class="mer"><div class="hd"><div><b>${esc(a.name)}</b><br><small class="mut">Morning ${rs(st)}${m.o?' · out −'+rs(m.o):''}${m.i?' · in +'+rs(m.i):''}</small></div><div style="text-align:right"><small class="mut">Should be now</small><br><b class="${app<0?'neg':''}">${rs(app)}</b></div></div>
+ <label>${a.kind==='cash'?'Cash you have (₹)':'Balance in the app of your '+(a.kind==='wallet'?'wallet':'bank')+' (₹)'}<input type="number" step="any" inputmode="decimal" data-dc="${esc(a.id)}" value="${esc(v)}"></label>
+ <div class="mdiff" id="dc_${esc(a.id)}">${dckDiffHtml(a,d)}</div></div>`}
+function dckSum(d){const L=dckAccs();let n=0,ok=0,net=0;L.forEach(a=>{const v=dckVal(a,d);if(v===''||isNaN(+v))return;n++;const df=pz(+v)-pz(bal(a.id,d));net+=df;if(Math.abs(df)<1)ok++});
+ return n?`<p style="margin:0"><b>${ok} of ${n}</b> match${n-ok?` · <span class="neg">${n-ok} to fix (${net<0?'−':'+'}${rs(Math.abs(net/100))})</span>`:' · <span class="pos">all good ✓</span>'}</p>`:`<p class="mut" style="margin:0">Fill at least cash. ${L.length} account${L.length===1?'':'s'} to check.</p>`}
+function dckHist(){const out=[];for(let i=1;i<=7;i++){const x=new Date();x.setDate(x.getDate()-i);const d=x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate());const sv=dckAccs().map(a=>(a.dck||{})[d]).filter(Boolean),bad=sv.filter(s=>Math.abs(pz(s.v)-pz(s.app))>=1).length;
+  out.push(`<button class="hl hlb" data-dcday="${d}"><span>${esc(dayHead(d))}</span><b class="${!sv.length?'mut':bad?'neg':'pos'}">${!sv.length?'Not checked':bad?bad+' did not match':'✓ Matched'}</b></button>`)}
+ return `<div class="card"><h2>Last 7 days</h2>${out.join('')}</div>`}
+function rDck(){const d=dckDate(),L=dckAccs(),isT=d===today();
+ $('#dckBody').innerHTML=`<div class="card"><div class="hd"><h2 style="margin:0">Daily check</h2><input type="date" id="dcDate" value="${d}" max="${today()}" style="width:auto"></div>
+ <p class="mut">${isT?'Best done in the evening.':'Checking '+esc(dayHead(d))+'.'} Type what you really have. A difference means some entry of ${isT?'today':'that day'} is missing or wrong — fix it now while you still remember.</p></div>
+ <div class="card f">${L.length?L.map(a=>dckRow(a,d)).join(''):'<p class="mut">No accounts yet.</p>'}</div>
+ <div class="card"><div id="dckSum">${dckSum(d)}</div><button class="go" id="dcSave" style="width:100%;margin-top:10px">Save today's check</button></div>${dckHist()}`;
+ const sb=$('#dcSave');if(sb)sb.textContent=isT?"Save today's check":'Save check for '+fdate(d)}
+function dckInput(t){const d=dckDate(),a=accById(t.dataset.dc);if(!a)return;(DCV[d]=DCV[d]||{})[a.id]=t.value;const el=document.getElementById('dc_'+a.id),nh=dckDiffHtml(a,d);if(el&&el.innerHTML!==nh)el.innerHTML=nh;const s=$('#dckSum'),ns=dckSum(d);if(s&&s.innerHTML!==ns)s.innerHTML=ns}
+function dckStore(a,d){const v=dckVal(a,d);if(v===''||isNaN(+v))return null;const app=bal(a.id,d),m={...(a.dck||{})};m[d]={v:Math.round(+v*100)/100,app:Math.round(app*100)/100,at:Date.now()};const mm={};Object.keys(m).sort().slice(-45).forEach(x=>mm[x]=m[x]);return {o:{...a,dck:mm},ok:Math.abs(pz(+v)-pz(app))<1}}
+function dckSave(){const d=dckDate();let n=0,ok=0;dckAccs().forEach(a=>{const r=dckStore(a,d);if(!r)return;n++;if(r.ok)ok++;put('acc',r.o,1)});
+ if(!n){toast('Type at least the cash you have');return}delete DCV[d];save();render();toast('Daily check saved — '+ok+' of '+n+' match')}
+function dckAlerts(arr){const t=today();if(new Date().getHours()>=20&&S.tx.length>=5&&dckAccs().length&&!dckDone(t))arr.push({c:'warn',t:"Daily check: match today's cash and bank balances with the app.",b:'<button class="sbtn" data-tab="dck">Check now</button>'})}
 
 // ---------- events ----------
 document.addEventListener('click',async e=>{const b=e.target.closest('button,tr.click');if(!b)return;
@@ -1920,6 +1956,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,tr.
  if(b.id==='vMic'){micToggle();return}
  if(b.id==='invNew'){invSheet();return}
  if(b.id==='comNew'){comSheet();return}
+ if(b.id==='dcSave'){dckSave();return}
+ if(b.dataset.dcday){DCD=b.dataset.dcday;rDck();scrollTo(0,0);return}
+ if(b.dataset.dcadd){const [id,d,df]=b.dataset.dcadd.split('|'),v=Math.abs(+df);if(isClosed(d)){closedSheet(d);return}go({tab:'add',cat:null,acc:null,hv:null});resetAdd({type:+df<0?'exp':'inc',amt:Math.round(v*100)/100,date:d,acc:id,cat:+df<0?'other':'otherinc'});const f=$('#addF');if(f&&f.note)f.note.focus();toast('Amount and account filled — pick the folder, write what it was, then Save');return}
+ if(b.dataset.dcfix){const [id,d,df]=b.dataset.dcfix.split('|'),v=Math.round(+df*100)/100;if(isClosed(d)){closedSheet(d);return}if(!(Math.abs(v)>0)||!accById(id))return;
+  put('tx',{id:nid(),ts:Date.now(),src:'hand',type:v>0?'inc':'exp',amt:Math.abs(v),cat:v>0?'otherinc':'other',acc:id,date:d,note:v>0?'Balance adjustment (daily check)':'Small spends, not remembered (daily check)'},1);
+  const a=accById(id);if((DCV[d]||{})[id]!==undefined||(a.dck||{})[d]){const r=dckStore(a,d);if(r)put('acc',r.o,1)}save();render();toast(rs(Math.abs(v))+' added on '+fdate(d));return}
  if(b.dataset.comedit){comSheet(b.dataset.comedit);return}
  if(b.dataset.compay){const [id,k]=b.dataset.compay.split('|');comPaySheet(id,k);return}
  if(b.dataset.comgot){comGotSheet(b.dataset.comgot);return}
@@ -2054,6 +2096,8 @@ $('#bkLoad').addEventListener('change',e=>{const f=e.target.files[0];if(f)restor
 $('#bkVer').addEventListener('change',e=>{const f=e.target.files[0];if(f)restore(f,'verify');e.target.value=''});
 const upd=e=>{const t=e.target;
  if(t.dataset&&t.dataset.mm!==undefined){if(e.type==='input')mendInput(t);return}
+ if(t.dataset&&t.dataset.dc!==undefined){if(e.type==='input')dckInput(t);return}
+ if(t.id==='dcDate'){if(e.type==='change'&&t.value){DCD=t.value>today()?today():t.value;rDck()}return}
  if(t.id==='comIf'){const a=accById(t.dataset.cid),o=$('#comPlOut');if(a&&o)o.innerHTML=comPlHtml(a,+t.value||0);return}
  if(t.id==='mrAll'){if(e.type==='change'){mrAll=t.checked;rMrep()}return}
  if(t.id==='vLang'){try{localStorage.setItem('hisab-vlang',t.value)}catch(x){}return}
