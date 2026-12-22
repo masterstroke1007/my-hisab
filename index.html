@@ -204,7 +204,7 @@ tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
 table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;width:1%}table.ent td:last-child{text-align:right;white-space:nowrap}
 .mer{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.mer:last-child{border-bottom:0}.mer .hd{margin:0}.mdiff .two{margin-top:6px}
 .vrow{display:flex;gap:10px;align-items:stretch;margin-top:10px}.mic{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);font-size:28px;line-height:1}.mic.on{background:var(--neg);animation:vpulse 1s infinite}@keyframes vpulse{50%{transform:scale(1.08)}}
-#vIn{flex:1;min-height:64px}.ivr{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}.ivr:last-child{border-bottom:0}.ivm{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}.ivb{display:flex;flex-wrap:wrap;gap:6px}.ivb .mini{margin-top:0}#vLang{width:auto;flex:none;min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px}
+#vIn{flex:1;min-height:64px}.icg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.icb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:12px 3px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-height:84px;text-align:center}.icb:active{transform:scale(.96)}.ice{font-size:26px;line-height:1.1}.icl{font-size:12.5px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}.icn{position:absolute;top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--neg);color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:18px}#t-home .sl2{display:none}.almore{width:100%;margin-top:8px}@media(max-width:350px){.icg{grid-template-columns:repeat(3,minmax(0,1fr))}}.ivr{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}.ivr:last-child{border-bottom:0}.ivm{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}.ivb{display:flex;flex-wrap:wrap;gap:6px}.ivb .mini{margin-top:0}#vLang{width:auto;flex:none;min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px}
 </style></head><body>
 
 <header>
@@ -228,6 +228,7 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
   <div class="accs" id="accStrip"></div>
   <button class="hchip" id="hChip" data-tab="rep"></button>
  </div>
+ <div id="homeIcons"></div>
  <div class="card" id="recentCard"><div class="hd"><h2 style="margin:0">Recent entries</h2><button class="ghost" id="seeAll">All entries ›</button></div><div id="recentList"></div></div>
  <button class="sbar" id="openFind"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Search entries, students, amounts…</button>
  <div id="dueCard"></div>
@@ -237,8 +238,8 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
  <div id="comCard"></div>
  <div id="folderView"></div>
  <div id="homeMain">
-  <div class="seg" style="margin-top:16px"><button data-fv="exp"><span>Expense folders</span></button><button data-fv="inc"><span>Income folders</span></button></div>
-  <div class="grid" id="grid"></div>
+  <div id="hFold"><div class="seg" style="margin-top:16px"><button data-fv="exp"><span>Expense folders</span></button><button data-fv="inc"><span>Income folders</span></button></div>
+  <div class="grid" id="grid"></div></div>
   
   <div class="card" id="dayCard"><div class="hd"><h2 style="margin:0">Day by day</h2><div style="display:flex;gap:8px"><button class="ghost" data-tab="cal">Calendar</button><button class="ghost" id="copySum">Copy</button></div></div><div id="recent"></div></div>
   <button class="setlink" data-tab="set"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Settings</b><small id="bkInfo"></small></span><span aria-hidden="true">›</span></button>
@@ -268,7 +269,7 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
  <div class="card"><h2>Security &amp; account</h2>
   <button class="srow" id="lockBtn">App lock<small>6-digit PIN and fingerprint</small></button>
   <button class="srow" id="cloudInfo2">Cloud sync &amp; Google account<small>Sign in, sign out</small></button>
-  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.21.2</small></button>
+  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.22</small></button>
   <button class="srow danger" id="delAccBtn">Delete account &amp; cloud data<small>Removes everything from the cloud</small></button></div>
  <button class="go alt" id="install" hidden style="width:100%;margin-top:14px">Install as app</button>
 </section>
@@ -898,6 +899,7 @@ function rHome(){
   let stu='';if(V.cat==='tuition'){const g=group(yi,t=>t.student||'(no name)');stu=`<h3>Fee received in ${y}, student-wise</h3>`+bars(g,k=>k,()=>c.color)}
   $('#folderView').innerHTML=`<div class="card"><div class="hd"><h2 style="margin:0;display:flex;gap:8px;align-items:center">${fsvg(c.color).replace('<svg','<svg width="34" height="26"')}${esc(c.name)}</h2><b class="big ${c.type==='inc'?'pos':''}" style="font-size:30px">${rs(sum(it))}</b></div><p class="mut">${it.length} ${it.length===1?'entry':'entries'} in ${MON[+ym.slice(5)-1]} · ${rs(sum(yi))} in ${y}${c.type==='exp'&&budOf(c.id)?' · budget '+rs(budOf(c.id))+' ('+pct(sum(it),budOf(c.id))+'% used)':''}</p>${stu}${dayList(it)||'<p class="mut">Nothing in this folder this month.</p>'}${S.cat.some(x=>x.id===V.cat)?'<button class="ghost" id="delCat" style="margin-top:12px">Delete this folder</button>':''}</div>`}
  else{$('#homeMain').hidden=false;$('#folderView').innerHTML=''}
+ applyHome();
 }
 
 const KIND={gave:['I lent',1],took:['I borrowed',-1],got:['Got back',-1],paid:['Paid back',1]};
@@ -1025,7 +1027,7 @@ function rSms(){const vo=pTo==='voice';$(vo?'#parsed':'#vparsed').innerHTML='';
 function render(){
  const yearHdr=V.tab==='rep'&&V.rm==='year';
  $('#mLbl').textContent=yearHdr?ym.slice(0,4):MON[+ym.slice(5)-1].slice(0,3)+' '+ym.slice(0,4);
- $('#back').hidden=V.tab==='home'&&!V.cat;
+ $('#back').hidden=V.tab==='home'&&!V.cat&&!V.hv;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.tab));
  if(V.tab==='cal')rCal();if(V.tab==='stmt')rStmt();if(V.tab==='add'){if(addRid)rAddBanner();else rRep2()}
  {const li=lastImport(),ub=$('#undoImportS');if(ub){ub.hidden=!li;if(li)$('#undoInfo').textContent=(li.items.length+li.binIds.length)+' items imported on '+fdate(new Date(li.at).toISOString().slice(0,10))+' — moves them to Recently deleted'}}
@@ -1037,7 +1039,7 @@ function render(){
  $('.mon').style.visibility=['find','loan','acc','bin','sms','add','set','recur','goals'].includes(V.tab)?'hidden':'';if(V.tab==='stmt'&&!V.sp)V.sp=V.rm||'month';
  if(V.tab==='find'){findForm();rFind()}
  const st=[...new Set(S.tx.filter(t=>t.student).map(t=>t.student))];$('#students').innerHTML=st.map(s=>`<option value="${esc(s)}">`).join('');
- rHome();rLoan();if(V.tab==='rep')rRep();
+ rHome();rLoan();if(V.tab==='rep'){rRep();repIcons()}
 }
 
 // ---------- SMS reading ----------
@@ -1228,6 +1230,7 @@ function wipeLocal(){[LK,EK,MK,'hisab-fails','hisab-lastacc'].forEach(k=>{try{lo
 
 // ---------- what's new: every update so far ----------
 const NEWS=[
+ ['2026.12.22','Simpler Home and Reports: big icons instead of a long page. Home keeps the month summary and the last 3 entries, then icons for Add, Speak, Bank SMS, Folders, Day by day, Calendar, Search, Accounts, Udhaar, Bills & EMI, Budget, Goals, Investments, Committee, Month-end check, Reports and Settings, with a small number on icons that need you. Reports shows the month summary and an icon for each part, which opens when you tap it.'],
  ['2026.12.21.2','Investments: SIP / mutual funds, shares, FD, RD, PPF, gold and LIC — money put in, value today, profit or loss, SIP reminders with one-tap Record, maturity reminders. Committee (कमेटी): fixed or बोली committees paid in cash, what has gone and what should have gone each month, pending months, lifting (उठाई) and a profit / loss calculator. Both show on Home, in Settings and in the monthly report; money put in is a transfer, never an expense.'],
  ['2026.12.21','Detailed monthly report with graphs to save as PDF: where the money went (pie chart), spending day by day, week by week, last 6 months, budget, paid from cash / bank / card, biggest and most frequent expenses, month-end balances, udhaar, regular payments and every entry folder by folder. Month-end check: match cash, bank and card balances with the app on one screen, see the difference, find the mistake or add an adjustment, with a reminder at month end. Speak an entry in Hindi or English (several at once, e.g. "दूध 60 और सब्ज़ी 120").'],
  ['2026.12.18.4','Regular payments (bills, EMI, subscriptions, regular income) with reminders or automatic entries, EMI progress and remaining amount, monthly fixed payments, subscription detection; financial goals; receipt photos on entries; monthly closing with a checklist and locked months; records changed on two phones at once are kept for review.'],
@@ -1337,7 +1340,7 @@ function saveNew(o){if(addRid){o.rid=addRid.rid;o.rdue=addRid.rdue;addRid=null}c
 
 // ---------- backup ----------
 // ---------- backup format v4: metadata + all data (incl. recently deleted) + SHA-256 checksum ----------
-const APP_VER='2026.12.21.2',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
+const APP_VER='2026.12.22',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
 const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const devName=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Other')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser')};
 async function buildBackup(){const att=[];for(const t of [...S.tx,...S.bin.filter(b=>b.k==='tx').map(b=>b.o)])if(t.att){const d=await attGetLocal(t.id);if(d)att.push({id:t.id,d})}
@@ -1875,13 +1878,45 @@ function rComCard(){const el=$('#comCard');if(!el)return;const L=comOpen();if(!L
  el.innerHTML=`<div class="card"><div class="hd"><h2 style="margin:0">Committee</h2><button class="ghost" data-tab="com">Open</button></div>${L.map(a=>{const I=comInfo(a);return `<div class="hl"><span>${esc(a.name)}<br><small class="mut">${I.paidRows.length} of ${I.n} months given${I.got?' · lifted 💰':''}</small></span><b class="${I.open.length?'neg':'pos'}">${I.open.length?I.open.length+' pending':'✓ up to date'}</b></div>`}).join('')}</div>`}
 function comAlerts(arr){const t=today(),cur=t.slice(0,7);comOpen().forEach(a=>{const I=comInfo(a),late=I.open.filter(r=>r.k<cur||ymd(+cur.slice(0,4),+cur.slice(5),+a.com.day||10)<t);
  if(late.length)arr.push({c:'warn',t:'Committee '+a.name+': '+late.length+' instalment'+(late.length>1?'s':'')+' not recorded ('+late.map(r=>MON[+r.k.slice(5)-1].slice(0,3)).join(', ')+').',b:`<button class="sbtn" data-tab="com">Open</button>`})})}
+// ---------- simple icon layout: Home and Reports show icons, each opens its own part ----------
+let alOpen=false;
+const HVIEW={fold:['hFold'],days:['dayCard'],due:['dueCard'],bud:['budCard']};
+const icBtn=([e,l,a,n])=>`<button class="icb" ${a}><span class="ice" aria-hidden="true">${e}</span><span class="icl">${esc(l)}</span>${n?`<i class="icn">${esc(String(n))}</i>`:''}</button>`;
+function homeIconsHtml(){const recDue=S.rec.filter(r=>!r.off).reduce((n,r)=>n+dueList(r).length,0),sip=invAccs().reduce((n,a)=>n+sipOpen(a).length,0),com=comOpen().reduce((n,a)=>n+comInfo(a).open.length,0);
+ const t=today(),dd=+t.slice(8),mk=dd<=7?mkey(t.slice(0,7),-1):t.slice(0,7),mendDue=(dd>=26||dd<=7)&&S.tx.length>=10&&!S.acc.some(x=>(x.mme||{})[mk])&&!isClosed(mk);
+ const I=[['➕','Add','data-tab="add"'],['🎤','Speak','data-voice="1"'],['💬','Bank SMS','data-tab="sms"'],['📁','Folders','data-hv="fold"'],['📅','Day by day','data-hv="days"'],['🗓️','Calendar','data-tab="cal"'],['🔍','Search','data-tab="find"'],['🏦','Accounts','data-tab="acc"'],['🤝','Udhaar','data-tab="loan"'],['⏰','Bills & EMI','data-hv="due"',recDue],['🎯','Budget','data-hv="bud"'],['🏁','Goals','data-tab="goals"'],['📈','Investments','data-tab="inv"',sip],['👥','Committee','data-tab="com"',com],['⚖️','Month-end check',`data-mend="${mk}"`,mendDue?'!':0],['📊','Reports','data-tab="rep"'],['⚙️','Settings','data-tab="set"']];
+ return `<div class="icg">${I.map(icBtn).join('')}</div>`}
+function applyHome(){if(!$('#t-home'))return;const hv=V.cat?'':(V.hv||''),main=!hv&&!V.cat;
+ ['openFind','dueCard','budCard','goalCard','invCard','comCard','hFold','dayCard'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=!(HVIEW[hv]||[]).includes(id)});
+ const dash=document.querySelector('#t-home .dash'),rc=$('#recentCard'),hi=$('#homeIcons'),sl=document.querySelector('#t-home .setlink');
+ if(dash)dash.hidden=!main;if(rc)rc.hidden=!main;if(sl)sl.hidden=true;
+ if(hi){hi.hidden=!main;if(main)hi.innerHTML=homeIconsHtml()}
+ const rl=$('#recentList');if(rl&&main)[...rl.querySelectorAll('.row')].slice(3).forEach(r=>r.remove());
+ const al=$('#alerts');if(al){const it=[...al.children].filter(x=>x.classList.contains('alert'));const mb=$('#alMore');if(mb)mb.remove();it.forEach((x,i)=>x.hidden=!alOpen&&it.length>2&&i>0);if(!alOpen&&it.length>2)al.insertAdjacentHTML('beforeend',`<button class="ghost almore" id="alMore">Show ${it.length-1} more alerts</button>`)}
+ if(hv==='due'){const d=$('#dueCard');if(d&&!d.innerHTML.trim())d.innerHTML='<div class="card"><h2>Bills &amp; EMI</h2><p class="mut">No regular payments yet. Add your bills, EMI and subscriptions to get reminders.</p><button class="go" data-tab="recur" style="width:100%">Add a regular payment</button></div>'}}
+const RICON=[[/health/,'❤️'],[/last 12|income and spending|income vs/,'📉'],[/month on month|month by month/,'📆'],[/insight/,'💡'],[/budget/,'🎯'],[/folder comparison/,'🗂️'],[/income comparison/,'💹'],[/expenses by folder/,'📁'],[/income by source/,'💰'],[/each account/,'🏦'],[/transfer/,'⇄']];
+const rslug=t=>String(t).toLowerCase().replace(/\d+/g,'').replace(/[^a-z]+/g,'-').replace(/^-+|-+$/g,'');
+function repIcons(){const box=$('#rep');if(!box)return;const cards=[...box.children].filter(e=>e.classList.contains('card'));if(!cards.length)return;
+ const first=cards[0],rest=cards.slice(1),sel=V.rsec||'';
+ first.querySelectorAll('[data-tab="stmt"],[data-tab="mrep"],[data-mend],[data-tab="close"]').forEach(b=>{b.hidden=true;const p=b.parentElement;if(p&&p.classList.contains('two')&&[...p.children].every(x=>x.hidden))p.hidden=true});
+ const secs=rest.map(c=>{const h=c.querySelector('h2'),t=h?h.textContent.trim():'Section';return {c,t,s:rslug(t)}}),cur=secs.find(x=>x.s===sel);
+ secs.forEach(x=>x.c.hidden=!cur||x!==cur);first.hidden=!!cur;
+ const old=$('#repIc');if(old)old.remove();if(cur)return;
+ const ico=t=>{const l=t.toLowerCase(),m=RICON.find(([r])=>r.test(l));return m?m[1]:'📄'};
+ const extra=V.rm==='year'?[['🧾','Financial statement','data-tab="stmt"']]:[['📊','Full monthly report','data-tab="mrep"'],['🧾','Financial statement','data-tab="stmt"'],['⚖️','Month-end check',`data-mend="${esc(ym)}"`],['🔒',isClosed(ym)?'Month closed':'Close this month','data-tab="close"']];
+ const items=[...extra,...secs.map(x=>[ico(x.t),x.t.replace(/\s+—.*$/,'').replace(/\s*\(.*\)\s*/,'').trim(),`data-rsec="${esc(x.s)}"`])];
+ first.insertAdjacentHTML('afterend',`<div id="repIc" class="icg">${items.map(icBtn).join('')}</div>`)}
 
 // ---------- events ----------
 document.addEventListener('click',async e=>{const b=e.target.closest('button,tr.click');if(!b)return;
  if(b.dataset.k!==undefined){pinKey(b.dataset.k);return}
- if(b.dataset.ym){ym=b.dataset.ym;go({rm:'month'});return}
- if(b.dataset.mend){ym=b.dataset.mend;go({tab:'mend',cat:null,acc:null});return}
- if(b.dataset.tab){if(b.dataset.tab!==V.tab||V.cat||V.acc)go({tab:b.dataset.tab,cat:null,acc:null});return}
+ if(b.dataset.ym){ym=b.dataset.ym;go({rm:'month',rsec:null});return}
+ if(b.dataset.hv){go({hv:b.dataset.hv,cat:null});return}
+ if(b.id==='alMore'){alOpen=true;applyHome();return}
+ if(b.dataset.rsec){go({rsec:b.dataset.rsec});return}
+ if(b.dataset.voice){go({tab:'add',cat:null,acc:null,hv:null});setTimeout(()=>{const v=$('#vMic');if(v&&v.scrollIntoView)v.scrollIntoView({block:'center'});micToggle()},60);return}
+ if(b.dataset.mend){ym=b.dataset.mend;go({tab:'mend',cat:null,acc:null,hv:null,rsec:null});return}
+ if(b.dataset.tab){if(b.dataset.tab!==V.tab||V.cat||V.acc||V.hv||V.rsec)go({tab:b.dataset.tab,cat:null,acc:null,hv:null,rsec:null});return}
  if(b.id==='vMic'){micToggle();return}
  if(b.id==='invNew'){invSheet();return}
  if(b.id==='comNew'){comSheet();return}
@@ -1905,7 +1940,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,tr.
  if(b.id==='back'){history.back();return}
  if(b.id==='mPrev'||b.id==='mNext'){const [y,m]=ym.split('-').map(Number),st=(V.tab==='rep'&&V.rm==='year'?12:1)*(b.id==='mNext'?1:-1);const d=new Date(y,m-1+st,1);ym=d.getFullYear()+'-'+p2(d.getMonth()+1);render();return}
  if(b.dataset.fv){V.fv=b.dataset.fv;history.replaceState(V,'');render();return}
- if(b.dataset.rm){if(b.dataset.rm!==V.rm){V.rm=b.dataset.rm;history.replaceState(V,'');render()}return}
+ if(b.dataset.rm){if(b.dataset.rm!==V.rm){V.rm=b.dataset.rm;V.rsec=null;history.replaceState(V,'');render()}return}
  if(b.dataset.cat){go({cat:b.dataset.cat});return}
  if(b.id==='openFind'){go({tab:'find',cat:null});setTimeout(()=>$('#findF').q.focus(),50);return}
  if(b.dataset.rng){setRange(b.dataset.rng);findForm();rFind();return}
