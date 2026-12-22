@@ -2,32 +2,32 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Hisab</title>
-<meta name="theme-color" content="#9e1b1b">
+<meta name="theme-color" content="#17294d">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f4f2,#141112);--card:light-dark(#fff,#211b1c);--ink:light-dark(#1d1416,#f3ecec);--mut:light-dark(#6d5f61,#b3a5a7);--line:light-dark(#eadfdf,#3a3031);--red:light-dark(#9e1b1b,#6a1515);--acc:#f2b705;--pos:light-dark(#1d7a48,#62d295);--neg:light-dark(#b8261c,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0f1420);--card:light-dark(#fff,#18202f);--ink:light-dark(#17213a,#eef1f7);--mut:light-dark(#5f6a80,#a7b0c2);--line:light-dark(#e4e8f0,#2a3348);--red:light-dark(#17294d,#1e3361);--acc:#f2b705;--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#d9363e,#ff8a8a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
-.wrap{max-width:720px;margin:0 auto;padding:0 14px calc(90px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px calc(110px + env(safe-area-inset-bottom))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
 h2{font-size:20px;margin:0 0 10px;line-height:1.2}
 h3{font-size:16px;margin:16px 0 6px}
 .mut{color:var(--mut);font-size:14px}
-header{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,10px) 0;position:sticky;top:0;z-index:5}
+header{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,10px) 12px;position:sticky;top:0;z-index:5;border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(23,41,77,.18)}
 .top{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:6px}
 .top h1{font-size:22px;margin:0;font-weight:800;line-height:1.1;flex:1;white-space:nowrap}
 .hb{width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:22px;flex:none}
 .mon{display:flex;align-items:center;gap:4px;font-weight:600}
 .mon span{min-width:5.6em;text-align:center;white-space:nowrap}
-nav{max-width:720px;margin:6px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-nav button{border:0;background:none;color:#fff;opacity:.75;padding:10px 0 12px;font-weight:600;font-size:15px;border-bottom:4px solid transparent;min-height:44px}
-nav button.on{opacity:1;border-color:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:720px;margin:0 auto;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -2px 14px rgba(23,41,77,.12);padding:4px 4px env(safe-area-inset-bottom)}
+nav button{border:0;background:none;color:var(--mut);padding:6px 0 7px;font-weight:600;font-size:12.5px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav button.mid span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}nav button.mid svg{width:58px;height:58px;padding:14px;margin-top:-26px;border-radius:50%;background:#16a34a;color:#fff;stroke-width:2.6;border:4px solid var(--card);box-shadow:0 6px 16px rgba(22,163,74,.4)}nav button.mid:active svg{transform:scale(.94)}
+nav button.on{color:light-dark(#17294d,#fff);font-weight:800}nav button.mid.on svg{background:#15803d}@media print{nav{display:none!important}}
 .tot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:end}
 .big{font-size:clamp(30px,9vw,46px);font-weight:800;line-height:1.05;white-space:nowrap}
 .side div{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:3px 0;border-bottom:1px dashed var(--line)}
@@ -175,7 +175,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 tr.click{cursor:pointer}tfoot td{font-weight:800;border-bottom:0}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sh{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
-#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:30;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:30;max-width:92vw}
 #toast button{border:0;background:none;color:var(--acc);font-weight:800;min-height:40px}
 .pal{display:flex;flex-wrap:wrap;gap:8px}
 .pal button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}
@@ -205,13 +205,25 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
 .mer{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.mer:last-child{border-bottom:0}.mer .hd{margin:0}.mdiff .two{margin-top:6px}
 .vrow{display:flex;gap:10px;align-items:stretch;margin-top:10px}.mic{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);font-size:28px;line-height:1}.mic.on{background:var(--neg);animation:vpulse 1s infinite}@keyframes vpulse{50%{transform:scale(1.08)}}
 #vIn{flex:1;min-height:64px}.icg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.icb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:12px 3px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-height:84px;text-align:center}.icb:active{transform:scale(.96)}.ice{font-size:26px;line-height:1.1}.icl{font-size:12.5px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}.icn{position:absolute;top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--neg);color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:18px}#t-home .sl2{display:none}.almore{width:100%;margin-top:8px}@media(max-width:350px){.icg{grid-template-columns:repeat(3,minmax(0,1fr))}}.ivr{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}.ivr:last-child{border-bottom:0}.ivm{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}.ivb{display:flex;flex-wrap:wrap;gap:6px}.ivb .mini{margin-top:0}#vLang{width:auto;flex:none;min-height:36px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px}
+
+.card{border-color:transparent!important;border-radius:16px;box-shadow:0 2px 12px rgba(23,41,77,.07)}
+.dash{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+.dash .ov{background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(22,163,74,.28)}
+.dash .ov .mut,.dash .ov small{color:rgba(255,255,255,.88)!important}.dash .ov .big{color:#fff!important}
+.dash .nwb{background:rgba(255,255,255,.16);color:#fff;border:0}.dash .nwb b{color:#fff}
+.dash .today,.dash .mrow,.dash .saveline{background:var(--card);border:0;border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 2px 10px rgba(23,41,77,.06)}
+.dash .accs{margin-top:10px}.dash .hchip{background:var(--card);box-shadow:0 2px 10px rgba(23,41,77,.06);border-radius:14px}
+.icb{border-color:transparent!important;border-radius:16px!important;box-shadow:0 2px 10px rgba(23,41,77,.07)}
+.ice{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:22px}.ice svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab{display:none!important}
+.seg{border:0!important;background:light-dark(#e9edf5,#222b3d);padding:3px;border-radius:12px!important}.seg input:checked+span,.seg button.on span{border-radius:9px}
 </style></head><body>
 
 <header>
  <div class="top"><button class="hb" id="back" aria-label="Back" hidden>←</button><h1>My Hisab</h1>
   <div class="mon"><button class="hb" id="mPrev" aria-label="Previous">‹</button><span id="mLbl"></span><button class="hb" id="mNext" aria-label="Next">›</button></div></div>
- <nav><button data-tab="home">Home</button><button data-tab="add">Add</button><button data-tab="acc">Accounts</button><button data-tab="loan">Udhaar</button><button data-tab="rep">Reports</button></nav>
 </header>
+<nav><button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span>Home</span></button><button data-tab="rep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></button><button data-tab="add" class="mid" aria-label="Add entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button><button data-tab="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg><span>Accounts</span></button><button data-tab="loan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span>Udhaar</span></button></nav>
 
 <div class="wrap">
 <div id="sync" class="sync"></div>
@@ -270,7 +282,7 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
  <div class="card"><h2>Security &amp; account</h2>
   <button class="srow" id="lockBtn">App lock<small>6-digit PIN and fingerprint</small></button>
   <button class="srow" id="cloudInfo2">Cloud sync &amp; Google account<small>Sign in, sign out</small></button>
-  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.22.2</small></button>
+  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.22.3</small></button>
   <button class="srow danger" id="delAccBtn">Delete account &amp; cloud data<small>Removes everything from the cloud</small></button></div>
  <button class="go alt" id="install" hidden style="width:100%;margin-top:14px">Install as app</button>
 </section>
@@ -1232,6 +1244,7 @@ function wipeLocal(){[LK,EK,MK,'hisab-fails','hisab-lastacc'].forEach(k=>{try{lo
 
 // ---------- what's new: every update so far ----------
 const NEWS=[
+ ['2026.12.22.3','New look: navy and green design, a big green balance card, colourful icons, and a bottom bar with Home, Reports, a big + button, Accounts and Udhaar. New app icon.'],
  ['2026.12.22.2','Daily check: every evening match cash, bank and wallet balances with the app. It shows the morning balance, today\'s money in and out and what you should have now; if it does not match, add the missing entry with the amount already filled, or put it under small spends. Reminder on Home after 8 PM, Daily check icon on Home, last 7 days at a glance.'],
  ['2026.12.22','Simpler Home and Reports: big icons instead of a long page. Home keeps the month summary and the last 3 entries, then icons for Add, Speak, Bank SMS, Folders, Day by day, Calendar, Search, Accounts, Udhaar, Bills & EMI, Budget, Goals, Investments, Committee, Month-end check, Reports and Settings, with a small number on icons that need you. Reports shows the month summary and an icon for each part, which opens when you tap it.'],
  ['2026.12.21.2','Investments: SIP / mutual funds, shares, FD, RD, PPF, gold and LIC — money put in, value today, profit or loss, SIP reminders with one-tap Record, maturity reminders. Committee (कमेटी): fixed or बोली committees paid in cash, what has gone and what should have gone each month, pending months, lifting (उठाई) and a profit / loss calculator. Both show on Home, in Settings and in the monthly report; money put in is a transfer, never an expense.'],
@@ -1343,7 +1356,7 @@ function saveNew(o){if(addRid){o.rid=addRid.rid;o.rdue=addRid.rdue;addRid=null}c
 
 // ---------- backup ----------
 // ---------- backup format v4: metadata + all data (incl. recently deleted) + SHA-256 checksum ----------
-const APP_VER='2026.12.22.2',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
+const APP_VER='2026.12.22.3',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
 const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const devName=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Other')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser')};
 async function buildBackup(){const att=[];for(const t of [...S.tx,...S.bin.filter(b=>b.k==='tx').map(b=>b.o)])if(t.att){const d=await attGetLocal(t.id);if(d)att.push({id:t.id,d})}
@@ -1884,7 +1897,10 @@ function comAlerts(arr){const t=today(),cur=t.slice(0,7);comOpen().forEach(a=>{c
 // ---------- simple icon layout: Home and Reports show icons, each opens its own part ----------
 let alOpen=false;
 const HVIEW={fold:['hFold'],days:['dayCard'],due:['dueCard'],bud:['budCard']};
-const icBtn=([e,l,a,n])=>`<button class="icb" ${a}><span class="ice" aria-hidden="true">${e}</span><span class="icl">${esc(l)}</span>${n?`<i class="icn">${esc(String(n))}</i>`:''}</button>`;
+const ICP={add:'<path d="M12 5v14M5 12h14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',sms:'<path d="M4 5h16v11H9l-5 4z"/>',fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bank:'<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',up:'<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',ppl:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/>',scale:'<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/>',bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',pie:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',io:'<path d="M7 20V8M3 12l4-4 4 4M17 4v12M13 12l4 4 4-4"/>',cart:'<path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11h6M13 8c2 0 2 6-4 6l5 4"/>'};
+const ICK=[[/^add/,'add'],[/speak/,'mic'],[/daily check/,'ok'],[/sms/,'sms'],[/folder/,'fold'],[/day by day|entries|list/,'list'],[/calendar|month on month/,'cal'],[/search/,'find'],[/account|bank|wallet/,'bank'],[/udhaar|lent|borrow|transfer/,'swap'],[/bill|emi|regular|recurr/,'bill'],[/budget/,'target'],[/goal/,'flag'],[/invest|sip/,'up'],[/committee/,'ppl'],[/check|match/,'scale'],[/statement/,'doc'],[/close|closed/,'lock'],[/health|score/,'heart'],[/insight|tip|advice/,'bulb'],[/income vs|in and out|cash flow/,'io'],[/where|spent|share|category/,'pie'],[/shop|buy/,'cart'],[/income|salary|saving|saved/,'coin'],[/setting/,'gear'],[/report|summary|chart/,'bars']];
+const ICC=['#4a6cf7','#f59e0b','#16a34a','#ef4444','#8b5cf6','#06b6d4','#ec4899','#14b8a6','#f97316'];
+const icBtn=([e,l,a,n],i)=>{const k=(ICK.find(([r])=>r.test(String(l).toLowerCase()))||[0,''])[1],g=k?`<svg viewBox="0 0 24 24">${ICP[k]}</svg>`:e;return `<button class="icb" ${a}><span class="ice" aria-hidden="true" style="background:${ICC[(i||0)%ICC.length]}">${g}</span><span class="icl">${esc(l)}</span>${n?`<i class="icn">${esc(String(n))}</i>`:''}</button>`};
 function homeIconsHtml(){const recDue=S.rec.filter(r=>!r.off).reduce((n,r)=>n+dueList(r).length,0),sip=invAccs().reduce((n,a)=>n+sipOpen(a).length,0),com=comOpen().reduce((n,a)=>n+comInfo(a).open.length,0);
  const t=today(),dd=+t.slice(8),mk=dd<=7?mkey(t.slice(0,7),-1):t.slice(0,7),mendDue=(dd>=26||dd<=7)&&S.tx.length>=10&&!S.acc.some(x=>(x.mme||{})[mk])&&!isClosed(mk);
  const I=[['➕','Add','data-tab="add"'],['🎤','Speak','data-voice="1"'],['✅','Daily check','data-tab="dck"',new Date().getHours()>=20&&S.tx.length>=5&&!dckDone(today())?'!':0],['💬','Bank SMS','data-tab="sms"'],['📁','Folders','data-hv="fold"'],['📅','Day by day','data-hv="days"'],['🗓️','Calendar','data-tab="cal"'],['🔍','Search','data-tab="find"'],['🏦','Accounts','data-tab="acc"'],['🤝','Udhaar','data-tab="loan"'],['⏰','Bills & EMI','data-hv="due"',recDue],['🎯','Budget','data-hv="bud"'],['🏁','Goals','data-tab="goals"'],['📈','Investments','data-tab="inv"',sip],['👥','Committee','data-tab="com"',com],['⚖️','Month-end check',`data-mend="${mk}"`,mendDue?'!':0],['📊','Reports','data-tab="rep"'],['⚙️','Settings','data-tab="set"']];
