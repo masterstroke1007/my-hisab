@@ -232,6 +232,12 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
 .hbt{flex:1;display:grid;gap:2px;min-width:0}.hbt small{color:var(--mut);font-size:13px}.hbt .bar{margin-top:4px}.hbp{font-size:19px}
 .mlist{padding:2px 14px!important}.mrw{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:10px 0;min-height:62px;color:var(--ink)}.mrw:last-child{border-bottom:0}
 .mrw .ice{width:42px;height:42px;flex:none}.mrt{flex:1;display:grid;gap:2px;min-width:0}.mrt b{font-size:16px}.mrt small{color:var(--mut);font-size:13px}.mrw .icn{position:static}.mch{width:20px;height:20px;color:var(--mut);flex:none}
+.nct{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}.nct summary{font-weight:700;cursor:pointer;min-height:32px;line-height:32px}
+.ncg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ncg label{display:flex;align-items:center;gap:6px;margin:0}.ncg label span{flex:none;width:64px;font-weight:600}.ncg input{min-width:0;flex:1}
+.nctot{margin-top:8px;font-size:15px}.wab{border-color:#25d366!important;color:light-dark(#128c3e,#4ade80)!important}
+.hweek{background:var(--card);border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 2px 10px rgba(23,41,77,.06)}.wkx{min-height:36px;padding:4px 10px}
+.wkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wkg>div{display:grid;gap:2px;background:var(--bg);border-radius:12px;padding:10px}.wkg span{font-size:13px;color:var(--mut)}.wkg b{font-size:19px}.wkg small{font-size:12px;color:var(--mut)}
+.wkt{margin-top:10px;display:grid;gap:4px;font-size:15px}.wkt div{display:flex;justify-content:space-between}.wke{margin:10px 0 0;font-size:14px;color:light-dark(#9a5b00,#fbbf24)}
 </style></head><body>
 
 <header>
@@ -252,6 +258,7 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
   <div class="mrow"><div><small id="monLbl">This month</small> <small class="mut">· <span id="cnt">0</span> entries</small></div>
    <div><span>Spent</span><b class="neg" id="tot">₹0</b></div><div><span>Income</span><b class="pos" id="inc">₹0</b></div><div><span>Saved</span><b id="bach">₹0</b></div></div>
   <div id="hBud"></div>
+  <div id="hWeek"></div>
   <div id="saveLine" class="saveline"></div>
   <div class="accs" id="accStrip"></div>
   <button class="hchip" id="hChip" data-tab="rep"></button>
@@ -298,7 +305,7 @@ table.ent td{vertical-align:top}table.ent td:first-child{white-space:nowrap;widt
  <div class="card"><h2>Security &amp; account</h2>
   <button class="srow" id="lockBtn">App lock<small>6-digit PIN and fingerprint</small></button>
   <button class="srow" id="cloudInfo2">Cloud sync &amp; Google account<small>Sign in, sign out</small></button>
-  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.23</small></button>
+  <button class="srow" id="whatsNew">What's new<small>All updates so far · version 2026.12.23.2</small></button>
   <button class="srow danger" id="delAccBtn">Delete account &amp; cloud data<small>Removes everything from the cloud</small></button></div>
  <button class="go alt" id="install" hidden style="width:100%;margin-top:14px">Install as app</button>
 </section>
@@ -941,7 +948,7 @@ function rLoan(){
  $('#lGet').textContent=rs(g);$('#lGive').textContent=rs(gv);
  $('#people').innerHTML=names.map(k=>`<option value="${esc(k)}">`).join('');
  $('#people-list').innerHTML=names.length?names.map(k=>{const p=P[k],v=p.net;
-  return `<div class="pc"><button class="ph" data-p="${esc(k)}"><b>${esc(k)}</b><span>${v>0?'To get from them':v<0?'To pay them':'All settled'}<strong class="${v>0?'pos':v<0?'neg':''}">${rs(Math.abs(v))}</strong></span></button>${openP===k?`<div class="hist">${p.items.sort(byDate).map(l=>`<button class="hl hlb" data-el="${esc(l.id)}"><span>${esc(fdate(l.date))} · ${esc((KIND[l.kind]||KIND.gave)[0])}${l.note?' · '+esc(l.note):''}<br><small class="mut">${esc(accName(l.acc||'cash'))} · tap to edit</small></span><b>${rs(+l.amt)}</b></button>`).join('')}${v?`<button class="go alt" data-settle="${esc(k)}" style="width:100%;margin-top:8px">${v>0?'Got it back — settle '+rs(v):'Paid back — settle '+rs(-v)}</button>`:''}</div>`:''}</div>`}).join(''):'<p class="mut">No udhaar recorded yet.</p>';
+  return `<div class="pc"><button class="ph" data-p="${esc(k)}"><b>${esc(k)}</b><span>${v>0?'To get from them':v<0?'To pay them':'All settled'}<strong class="${v>0?'pos':v<0?'neg':''}">${rs(Math.abs(v))}</strong></span></button>${openP===k?`<div class="hist">${p.items.sort(byDate).map(l=>`<button class="hl hlb" data-el="${esc(l.id)}"><span>${esc(fdate(l.date))} · ${esc((KIND[l.kind]||KIND.gave)[0])}${l.note?' · '+esc(l.note):''}<br><small class="mut">${esc(accName(l.acc||'cash'))} · tap to edit</small></span><b>${rs(+l.amt)}</b></button>`).join('')}${v?`<button class="go alt" data-settle="${esc(k)}" style="width:100%;margin-top:8px">${v>0?'Got it back — settle '+rs(v):'Paid back — settle '+rs(-v)}</button>`:''}${v>0?`<button class="ghost wab" data-waremind="${esc(k)}" style="width:100%;margin-top:8px">💬 Remind on WhatsApp</button>`:''}</div>`:''}</div>`}).join(''):'<p class="mut">No udhaar recorded yet.</p>';
 }
 
 function trend(keys){const d=keys.map(k=>{const it=monTx(k);return {k,i:sum(it.filter(isInc)),e:sum(it.filter(isExp))}}),mx=Math.max(1,...d.map(x=>Math.max(x.i,x.e)));
@@ -1261,6 +1268,7 @@ function wipeLocal(){[LK,EK,MK,'hisab-fails','hisab-lastacc'].forEach(k=>{try{lo
 
 // ---------- what's new: every update so far ----------
 const NEWS=[
+ ['2026.12.23.2','Daily check: Count notes for cash (₹500, ₹200, ₹100… and coins), the total fills in by itself. Udhaar: Remind on WhatsApp opens WhatsApp with a polite message ready for you to send. Long-press the app icon for Add, Speak and Daily check. Every Sunday Home shows This week: spent, vs last week, top folders and days with no entry (also in More).'],
  ['2026.12.23','Add: folders now show as big icons, tap one to pick it (All folders shows the full list). Home: Income, Spent and Saved in three coloured tiles, and a monthly budget bar. New More page in the bottom bar with Calendar, Search, Goals, Investments, Committee, Month-end check, Bills & EMI, Settings and What\'s new. Home icons are fewer.'],
  ['2026.12.22.3','New look: navy and green design, a big green balance card, colourful icons, and a bottom bar with Home, Reports, a big + button, Accounts and Udhaar. New app icon.'],
  ['2026.12.22.2','Daily check: every evening match cash, bank and wallet balances with the app. It shows the morning balance, today\'s money in and out and what you should have now; if it does not match, add the missing entry with the amount already filled, or put it under small spends. Reminder on Home after 8 PM, Daily check icon on Home, last 7 days at a glance.'],
@@ -1374,7 +1382,7 @@ function saveNew(o){if(addRid){o.rid=addRid.rid;o.rdue=addRid.rdue;addRid=null}c
 
 // ---------- backup ----------
 // ---------- backup format v4: metadata + all data (incl. recently deleted) + SHA-256 checksum ----------
-const APP_VER='2026.12.23',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
+const APP_VER='2026.12.23.2',BK_V=4,COLS6=['tx','loan','cat','acc','rule','bud','rec','goal'];
 const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const devName=()=>{const u=navigator.userAgent;return (/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Other')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser')};
 async function buildBackup(){const att=[];for(const t of [...S.tx,...S.bin.filter(b=>b.k==='tx').map(b=>b.o)])if(t.att){const d=await attGetLocal(t.id);if(d)att.push({id:t.id,d})}
@@ -1928,7 +1936,7 @@ function applyHome(){if(!$('#t-home'))return;const hv=V.cat?'':(V.hv||''),main=!
  const dash=document.querySelector('#t-home .dash'),rc=$('#recentCard'),hi=$('#homeIcons'),sl=document.querySelector('#t-home .setlink');
  if(dash)dash.hidden=!main;if(rc)rc.hidden=!main;if(sl)sl.hidden=true;
  if(hi){hi.hidden=!main;if(main)hi.innerHTML=homeIconsHtml()}
- {const hb=$('#hBud');if(hb)hb.innerHTML=main?homeBudHtml():''}
+ {const hb=$('#hBud');if(hb)hb.innerHTML=main?homeBudHtml():'';const hw=$('#hWeek');if(hw)hw.innerHTML=main?homeWkHtml():''}
  const rl=$('#recentList');if(rl&&main)[...rl.querySelectorAll('.row')].slice(3).forEach(r=>r.remove());
  const al=$('#alerts');if(al){const it=[...al.children].filter(x=>x.classList.contains('alert'));const mb=$('#alMore');if(mb)mb.remove();it.forEach((x,i)=>x.hidden=!alOpen&&it.length>2&&i>0);if(!alOpen&&it.length>2)al.insertAdjacentHTML('beforeend',`<button class="ghost almore" id="alMore">Show ${it.length-1} more alerts</button>`)}
  if(hv==='due'){const d=$('#dueCard');if(d&&!d.innerHTML.trim())d.innerHTML='<div class="card"><h2>Bills &amp; EMI</h2><p class="mut">No regular payments yet. Add your bills, EMI and subscriptions to get reminders.</p><button class="go" data-tab="recur" style="width:100%">Add a regular payment</button></div>'}}
@@ -1959,7 +1967,7 @@ function dckDiffHtml(a,d){const v=dckVal(a,d);if(v===''||isNaN(+v))return `<span
  <div class="two"><button type="button" class="go mini" data-dcadd="${esc(a.id)}|${esc(d)}|${diff}">${less?'Add missing expense':'Add missing income'}</button><button type="button" class="ghost mini" data-dcfix="${esc(a.id)}|${esc(d)}|${diff}">${less?'Small spends, not remembered':'Adjust balance'}</button></div>`}
 function dckRow(a,d){const m=dckMoves(a,d),st=bal(a.id,dayBefore(d)),app=bal(a.id,d),v=dckVal(a,d);
  return `<div class="mer"><div class="hd"><div><b>${esc(a.name)}</b><br><small class="mut">Morning ${rs(st)}${m.o?' · out −'+rs(m.o):''}${m.i?' · in +'+rs(m.i):''}</small></div><div style="text-align:right"><small class="mut">Should be now</small><br><b class="${app<0?'neg':''}">${rs(app)}</b></div></div>
- <label>${a.kind==='cash'?'Cash you have (₹)':'Balance in the app of your '+(a.kind==='wallet'?'wallet':'bank')+' (₹)'}<input type="number" step="any" inputmode="decimal" data-dc="${esc(a.id)}" value="${esc(v)}"></label>
+ <label>${a.kind==='cash'?'Cash you have (₹)':'Balance in the app of your '+(a.kind==='wallet'?'wallet':'bank')+' (₹)'}<input type="number" step="any" inputmode="decimal" data-dc="${esc(a.id)}" value="${esc(v)}"></label>${a.kind==='cash'?ncHtml(a,d):''}
  <div class="mdiff" id="dc_${esc(a.id)}">${dckDiffHtml(a,d)}</div></div>`}
 function dckSum(d){const L=dckAccs();let n=0,ok=0,net=0;L.forEach(a=>{const v=dckVal(a,d);if(v===''||isNaN(+v))return;n++;const df=pz(+v)-pz(bal(a.id,d));net+=df;if(Math.abs(df)<1)ok++});
  return n?`<p style="margin:0"><b>${ok} of ${n}</b> match${n-ok?` · <span class="neg">${n-ok} to fix (${net<0?'−':'+'}${rs(Math.abs(net/100))})</span>`:' · <span class="pos">all good ✓</span>'}</p>`:`<p class="mut" style="margin:0">Fill at least cash. ${L.length} account${L.length===1?'':'s'} to check.</p>`}
@@ -1988,9 +1996,37 @@ function moreBadges(){const t=today(),dd=+t.slice(8),mk=dd<=7?mkey(t.slice(0,7),
  return {mk,sip:invAccs().reduce((n,a)=>n+sipOpen(a).length,0),com:comOpen().reduce((n,a)=>n+comInfo(a).open.length,0),mend:(dd>=26||dd<=7)&&S.tx.length>=10&&!S.acc.some(x=>(x.mme||{})[mk])&&!isClosed(mk)}}
 function rMore(){const box=$('#moreBody');if(!box)return;const B=moreBadges(),cc=['#4a6cf7','#f59e0b','#16a34a','#ef4444','#8b5cf6','#06b6d4','#ec4899','#14b8a6','#f97316','#64748b'];
  const row=([k,t,sub,a,n],i)=>`<button class="mrw" ${a}><span class="ice" style="background:${cc[i%cc.length]}"><svg viewBox="0 0 24 24">${ICP[k]}</svg></span><span class="mrt"><b>${esc(t)}</b><small>${esc(sub)}</small></span>${n?`<i class="icn">${esc(String(n))}</i>`:''}<svg class="mch" viewBox="0 0 24 24">${ICP.chev}</svg></button>`;
- const L1=[['cal','Calendar','See spending day by day on a calendar','data-tab="cal"'],['find','Search','Find any entry, amount or student','data-tab="find"'],['flag','Goals','Save money for something','data-tab="goals"'],['up','Investments','SIP, FD, shares, gold: put in, value, profit','data-tab="inv"',B.sip],['ppl','Committee','Instalments, lifting by boli, profit or loss','data-tab="com"',B.com],['scale','Month-end check','Match cash, bank and card at month end',`data-mend="${B.mk}"`,B.mend?'!':0],['bill','Bills & EMI','Regular payments and what is due','data-hv="due"']];
+ const L1=[['cal','Calendar','See spending day by day on a calendar','data-tab="cal"'],['find','Search','Find any entry, amount or student','data-tab="find"'],['flag','Goals','Save money for something','data-tab="goals"'],['up','Investments','SIP, FD, shares, gold: put in, value, profit','data-tab="inv"',B.sip],['ppl','Committee','Instalments, lifting by boli, profit or loss','data-tab="com"',B.com],['scale','Month-end check','Match cash, bank and card at month end',`data-mend="${B.mk}"`,B.mend?'!':0],['bill','Bills & EMI','Regular payments and what is due','data-hv="due"'],['cal','This week','Spending this week vs last week, shown on Home every Sunday','data-week="1"']];
  const L2=[['gear','Settings','Backup, sync, app lock, folders, accounts','data-tab="set"'],['news',"What's new",'All updates so far · version '+APP_VER,'data-more="news"']];
- box.innerHTML=`<div class="card mlist">${L1.map(row).join('')}</div><div class="card mlist">${L2.map((r,i)=>row(r,i+7)).join('')}</div>`}
+ box.innerHTML=`<div class="card mlist">${L1.map(row).join('')}</div><div class="card mlist">${L2.map((r,i)=>row(r,i+8)).join('')}</div>`}
+
+// ---------- 2026.12.23.2: note counter, udhaar WhatsApp reminder, shortcuts, Sunday week summary ----------
+const NCV={},NDEN=[500,200,100,50,20,10];
+const ncTotal=c=>NDEN.reduce((s,n)=>s+n*(Math.max(0,Math.floor(+c[n]||0))),0)+Math.max(0,+c.c||0);
+function ncHtml(a,d){const c=NCV[d+'|'+a.id]||{},has=Object.keys(c).some(k=>+c[k]>0);
+ return `<details class="nct"${has?' open':''}><summary>🧮 Count notes</summary><p class="mut" style="margin:4px 0 8px;font-size:13px">Type how many notes of each kind. The cash box above fills by itself.</p><div class="ncg">${NDEN.map(n=>`<label><span>₹${n} ×</span><input type="number" inputmode="numeric" min="0" step="1" data-nc="${esc(a.id)}|${n}" value="${esc(c[n]||'')}"></label>`).join('')}<label><span>Coins ₹</span><input type="number" inputmode="decimal" min="0" step="any" data-nc="${esc(a.id)}|c" value="${esc(c.c||'')}"></label></div><div class="nctot">Total counted: <b id="nct_${esc(a.id)}">${rs(ncTotal(c))}</b></div></details>`}
+function ncInput(t){const [id,k]=t.dataset.nc.split('|'),d=dckDate(),key=d+'|'+id,c=NCV[key]=NCV[key]||{};c[k]=t.value;const tot=ncTotal(c),el=document.getElementById('nct_'+id);if(el)el.textContent=rs(tot);
+ const inp=document.querySelector(`#dckBody input[data-dc="${CSS.escape(id)}"]`);if(inp){inp.value=Object.keys(c).some(x=>+c[x]>0)?String(tot):'';dckInput(inp)}}
+function waRemind(who){let net=0,last='';S.loan.forEach(l=>{if(String(l.who).trim()!==who)return;net+=(KIND[l.kind]||KIND.gave)[1]*pz(l.amt);if(String(l.date)>last)last=String(l.date)});net/=100;if(!(net>0)){toast('Nothing to get back from '+who);return}
+ const msg=`नमस्ते ${who} जी, एक छोटी-सी याद: मेरे हिसाब में आपकी तरफ़ ${rs(net)} बाकी हैं${last?' (आख़िरी लेन-देन '+fdate(last)+')':''}। जब सुविधा हो, लौटा दीजिए। धन्यवाद 🙏`;
+ const u='https://wa.me/?text='+encodeURIComponent(msg);try{const w=window.open(u,'_blank','noopener');if(!w)location.href=u}catch(e){location.href=u}}
+let pendingGo='';try{const q=new URLSearchParams(location.search);pendingGo=q.get('go')||'';if(pendingGo)history.replaceState(history.state,'',location.pathname)}catch(e){}
+function runGo(){const g=pendingGo;pendingGo='';if(g==='add')go({tab:'add',cat:null,acc:null,hv:null});else if(g==='dck')go({tab:'dck',cat:null,acc:null,hv:null});else if(g==='voice'){go({tab:'add',cat:null,acc:null,hv:null});setTimeout(()=>{const v=$('#vMic');if(v&&v.scrollIntoView)v.scrollIntoView({block:'center'});try{micToggle()}catch(e){}},300)}}
+const isoD=x=>x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate());
+function wkData(){const t=new Date(today()+'T00:00'),dow=(t.getDay()+6)%7,st=new Date(t);st.setDate(t.getDate()-dow);const ps=new Date(st);ps.setDate(st.getDate()-7);const pe=new Date(ps);pe.setDate(ps.getDate()+dow);
+ const a=isoD(st),b=today(),pa=isoD(ps),pb=isoD(pe),inR=(x,lo,hi)=>{const d=String(x.date);return d>=lo&&d<=hi};
+ const ex=S.tx.filter(x=>isExp(x)&&inR(x,a,b)),pex=S.tx.filter(x=>isExp(x)&&inR(x,pa,pb)),inc=S.tx.filter(x=>isInc(x)&&inR(x,a,b));
+ const g=group(ex,x=>x.cat),top=Object.keys(g).sort((p,q)=>g[q]-g[p]).slice(0,3).map(k=>[catOf(k).name,g[k]]);
+ const days=[];for(let i=0;i<=dow;i++){const d=new Date(st);d.setDate(st.getDate()+i);days.push(isoD(d))}const empty=days.filter(d=>!S.tx.some(x=>String(x.date)===d));
+ return {a,b,days:dow+1,sp:sum(ex),psp:sum(pex),inc:sum(inc),n:ex.length,top,empty}}
+function wkHtml(full){const w=wkData(),c=chg(w.sp,w.psp);
+ return `<div class="hd"><h2 style="margin:0">This week</h2>${full?'':'<button class="ghost wkx" data-wkx="1" aria-label="Hide till next Sunday">✕</button>'}</div>
+ <p class="mut" style="margin:2px 0 10px;font-size:14px">${esc(fdate(w.a))} to ${esc(fdate(w.b))}</p>
+ <div class="wkg"><div><span>Spent</span><b class="neg">${rs(w.sp)}</b><small>${c===null?'no spending last week':arrow(c,false)+' vs same days last week ('+rs(w.psp)+')'}</small></div><div><span>Income</span><b class="pos">${rs(w.inc)}</b><small>${w.n} expense ${w.n===1?'entry':'entries'}</small></div></div>
+ ${w.top.length?`<div class="wkt"><b>Most spent on</b>${w.top.map(([n,v])=>`<div><span>${esc(n)}</span><b>${rs(v)}</b></div>`).join('')}</div>`:''}
+ ${w.empty.length?`<p class="wke">No entry on ${w.empty.length===1?'1 day':w.empty.length+' days'} (${w.empty.map(d=>esc(fdate(d))).join(', ')}). Check if some cash spending was missed.</p>`:''}
+ ${full?'':'<button class="ghost" data-hv="days" style="width:100%;margin-top:8px">See day by day</button>'}`}
+function homeWkHtml(){if(new Date().getDay()!==0||S.tx.length<5)return '';const w=wkData();let x='';try{x=localStorage.getItem('hisab-wkx')||''}catch(e){}if(x===w.a)return '';return `<div class="hweek">${wkHtml(false)}</div>`}
 
 // ---------- events ----------
 document.addEventListener('click',async e=>{const b=e.target.closest('button,tr.click');if(!b)return;
@@ -1999,6 +2035,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,tr.
  if(b.dataset.hv){go({tab:'home',hv:b.dataset.hv,cat:null,rsec:null});return}
  if(b.dataset.qall){const L=b.closest('.catL');L.classList.toggle('all');const sl=L.querySelector('select[name=cat]');if(L.classList.contains('all')){sl.focus();try{sl.showPicker()}catch(e){}}return}
  if(b.dataset.more==='news'){$('#whatsNew').click();return}
+ if(b.dataset.waremind){waRemind(b.dataset.waremind);return}
+ if(b.dataset.week){sheet(`<div class="wkfull">${wkHtml(true)}</div><button type="button" class="ghost" id="shX">Close</button>`);return}
+ if(b.dataset.wkx){try{localStorage.setItem('hisab-wkx',wkData().a)}catch(e){}applyHome();toast('Hidden till next Sunday. It is also in More.');return}
  if(b.id==='alMore'){alOpen=true;applyHome();return}
  if(b.dataset.rsec){go({rsec:b.dataset.rsec});return}
  if(b.dataset.voice){go({tab:'add',cat:null,acc:null,hv:null});setTimeout(()=>{const v=$('#vMic');if(v&&v.scrollIntoView)v.scrollIntoView({block:'center'});micToggle()},60);return}
@@ -2147,6 +2186,7 @@ $('#bkLoad').addEventListener('change',e=>{const f=e.target.files[0];if(f)restor
 $('#bkVer').addEventListener('change',e=>{const f=e.target.files[0];if(f)restore(f,'verify');e.target.value=''});
 const upd=e=>{const t=e.target;
  if(t.dataset&&t.dataset.mm!==undefined){if(e.type==='input')mendInput(t);return}
+ if(t.dataset&&t.dataset.nc!==undefined){if(e.type==='input')ncInput(t);return}
  if(t.dataset&&t.dataset.dc!==undefined){if(e.type==='input')dckInput(t);return}
  if(t.id==='dcDate'){if(e.type==='change'&&t.value){DCD=t.value>today()?today():t.value;rDck()}return}
  if(t.id==='comIf'){const a=accById(t.dataset.cid),o=$('#comPlOut');if(a&&o)o.innerHTML=comPlHtml(a,+t.value||0);return}
@@ -2216,7 +2256,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
 try{const q=new URLSearchParams(location.search);pendingShare=[q.get('title'),q.get('text')].filter(Boolean).join(' ');if(pendingShare)history.replaceState(V,'',location.pathname)}catch(e){}
 function afterUnlock(){purge();autoRecord();resetAdd();render();cloudInit().then(()=>{if(fb&&fb.auth.currentUser&&!user){}});if(fb&&user)listen();
- if(pendingShare){const s=pendingShare;pendingShare='';readSms(s)}}
+ if(pendingShare){const s=pendingShare;pendingShare='';readSms(s)}
+ if(pendingGo)runGo()}
 if(unlocked)afterUnlock();else showLock();
 }
 </script>

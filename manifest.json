@@ -37,5 +37,43 @@
       "text": "text",
       "url": "url"
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Add an entry",
+      "short_name": "Add",
+      "url": "./index.html?go=add",
+      "icons": [
+        {
+          "src": "sc-add.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Speak an entry",
+      "short_name": "Speak",
+      "url": "./index.html?go=voice",
+      "icons": [
+        {
+          "src": "sc-voice.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Daily check",
+      "short_name": "Daily check",
+      "url": "./index.html?go=dck",
+      "icons": [
+        {
+          "src": "sc-dck.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
